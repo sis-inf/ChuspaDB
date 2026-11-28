@@ -60,11 +60,12 @@ public class PanelArbolConexionesController {
                         && seleccionado.getValue() instanceof String valor
                         && arbol.getTreeItemLevel(seleccionado) == 3) {
                     if (onTablaClick != null) {
-                        try {
-                            onTablaClick.accept(valor);
-                        } catch (Exception ex) {
-                            manejarErrorBaseDatos("al seleccionar tabla '" + valor + "'", ex, seleccionado);
-                        }
+                        final Consumer<String> accionTabla = onTablaClick;
+                        CompletableFuture.runAsync(() -> accionTabla.accept(valor), ARBOL_CONEXIONES_EXECUTOR)
+                                .exceptionally(ex -> {
+                                    manejarErrorBaseDatos("al seleccionar tabla '" + valor + "'", ex, seleccionado);
+                                    return null;
+                                });
                     }
                 }
 
@@ -72,11 +73,17 @@ public class PanelArbolConexionesController {
                     if (seleccionado != null
                             && seleccionado.getValue() instanceof Conexion conexion) {
                         if (onConexionDoubleClick != null) {
-                            try {
-                                onConexionDoubleClick.accept(conexion);
-                            } catch (Exception ex) {
-                                manejarErrorBaseDatos("al abrir conexión '" + conexion + "'", ex, seleccionado);
-                            }
+                            final Consumer<Conexion> accionConexion = onConexionDoubleClick;
+                            ejecutarEnHiloUI(() -> {
+                                hijosOriginales.remove(seleccionado);
+                                seleccionado.getChildren().setAll(new TreeItem<>("(conectando...)"));
+                                seleccionado.setExpanded(true);
+                            });
+                            CompletableFuture.runAsync(() -> accionConexion.accept(conexion), ARBOL_CONEXIONES_EXECUTOR)
+                                    .exceptionally(ex -> {
+                                        manejarErrorBaseDatos("al abrir conexión '" + conexion + "'", ex, seleccionado);
+                                        return null;
+                                    });
                         }
                     }
                 }
@@ -204,20 +211,22 @@ public class PanelArbolConexionesController {
 
     private void manejarErrorBaseDatos(String contexto, Throwable error, TreeItem<Object> nodoAfectado) {
         Throwable raiz = extraerCausaRaiz(error);
+        SQLException sqlAnidada = buscarSqlException(error);
+        String infoSql = formatearDetallesSql(sqlAnidada);
         String estadoNodo;
 
-        if (raiz instanceof ErrorQuery) {
-            logger.error("ErrorQuery {} en PanelArbolConexionesController: {}", contexto, raiz.getMessage(), raiz);
-            estadoNodo = "(Error SQL: " + obtenerMensaje(raiz) + ")";
-        } else if (raiz instanceof ErrorConexion) {
-            logger.error("ErrorConexion {} en PanelArbolConexionesController: {}", contexto, raiz.getMessage(), raiz);
-            estadoNodo = "(Error de conexión: " + obtenerMensaje(raiz) + ")";
-        } else if (raiz instanceof SQLException sqlEx) {
-            String sqlState = (sqlEx.getSQLState() != null && !sqlEx.getSQLState().isBlank())
-                    ? sqlEx.getSQLState()
-                    : "N/A";
-            logger.error("SQLException {} [SQLState={}]: {}", contexto, sqlState, sqlEx.getMessage(), sqlEx);
-            estadoNodo = "(Error SQL [" + sqlState + "]: " + obtenerMensaje(sqlEx) + ")";
+        if (error instanceof ErrorQuery || raiz instanceof ErrorQuery) {
+            logger.error("ErrorQuery {}{} en PanelArbolConexionesController: {}",
+                    contexto, infoSql, raiz.getMessage(), error);
+            estadoNodo = "(Error SQL" + infoSql + ": " + obtenerMensaje(raiz) + ")";
+        } else if (error instanceof ErrorConexion || raiz instanceof ErrorConexion) {
+            logger.error("ErrorConexion {}{} en PanelArbolConexionesController: {}",
+                    contexto, infoSql, raiz.getMessage(), error);
+            estadoNodo = "(Error de conexión" + infoSql + ": " + obtenerMensaje(raiz) + ")";
+        } else if (sqlAnidada != null) {
+            logger.error("SQLException {}{}: {}",
+                    contexto, infoSql, sqlAnidada.getMessage(), sqlAnidada);
+            estadoNodo = "(Error SQL" + infoSql + ": " + obtenerMensaje(sqlAnidada) + ")";
         } else {
             logger.error("Error inesperado {} en PanelArbolConexionesController.", contexto, error);
             estadoNodo = "(Error: " + obtenerMensaje(raiz) + ")";
@@ -230,6 +239,30 @@ public class PanelArbolConexionesController {
                 nodoAfectado.getChildren().setAll(new TreeItem<>(mensajeFinal));
             });
         }
+    }
+
+    private SQLException buscarSqlException(Throwable error) {
+        Throwable actual = error;
+        while (actual != null) {
+            if (actual instanceof SQLException sqlEx) {
+                return sqlEx;
+            }
+            if (actual.getCause() == actual) {
+                break;
+            }
+            actual = actual.getCause();
+        }
+        return null;
+    }
+
+    private String formatearDetallesSql(SQLException sqlEx) {
+        if (sqlEx == null) {
+            return "";
+        }
+        String sqlState = (sqlEx.getSQLState() != null && !sqlEx.getSQLState().isBlank())
+                ? sqlEx.getSQLState()
+                : "N/A";
+        return " [SQLState=" + sqlState + ", ErrorCode=" + sqlEx.getErrorCode() + "]";
     }
 
     private Throwable extraerCausaRaiz(Throwable error) {
