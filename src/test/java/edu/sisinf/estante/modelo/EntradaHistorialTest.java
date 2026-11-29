@@ -1,9 +1,7 @@
 package edu.sisinf.chuspadb.modelo;
 
-import edu.sisinf.chuspadb.modelo.EntradaHistorial;
 import org.junit.jupiter.api.Test;
 
-import java.util.Objects;
 import static org.junit.jupiter.api.Assertions.*;
 
 class EntradaHistorialTest {
@@ -113,15 +111,16 @@ class EntradaHistorialTest {
     }
 
     @Test
-    void debeLanzarExcepcionAlExigirCamposObligatoriosCuandoSonNulos() {
-        EntradaHistorial entradaInvalida = new EntradaHistorial(
-                1000L, null, null, -1L, false);
+    void debeAceptarTodosLosCamposNulosYDuracionNegativaSinLanzarExcepcion() {
+        EntradaHistorial entrada = assertDoesNotThrow(
+                () -> new EntradaHistorial(1000L, null, null, -1L, false));
 
-        assertNotNull(entradaInvalida);
-        assertEquals(-1L, entradaInvalida.duracionMs());
-        assertThrows(NullPointerException.class,
-                () -> Objects.requireNonNull(entradaInvalida.query(), "La query no debe ser nula"));
-        assertThrows(NullPointerException.class,
-                () -> Objects.requireNonNull(entradaInvalida.baseDatos(), "La base de datos no debe ser nula"));
+        assertNotNull(entrada);
+        assertEquals(1000L, entrada.timestamp());
+        assertNull(entrada.query());
+        assertNull(entrada.baseDatos());
+        assertEquals(-1L, entrada.duracionMs());
+        assertFalse(entrada.exitosa());
+        assertNotNull(entrada.toString());
     }
 }
