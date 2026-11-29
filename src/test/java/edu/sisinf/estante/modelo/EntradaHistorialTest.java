@@ -66,16 +66,11 @@ class EntradaHistorialTest {
     }
 
     @Test
-    void debeAceptarBaseDatosNulaYMantenerConsistencia() {
-        EntradaHistorial entrada = assertDoesNotThrow(
-                () -> new EntradaHistorial(
-                        2500L, "SELECT NOW()", null, 12L, true));
-
-        assertNotNull(entrada);
-        assertEquals(2500L, entrada.timestamp());
-        assertEquals("SELECT NOW()", entrada.query());
-        assertNull(entrada.baseDatos());
-        assertNotNull(entrada.toString());
+    void baseDatosNulaDebeLanzarNullPointerException() {
+        assertThrows(
+                NullPointerException.class,
+                () -> new EntradaHistorial(2500L, "SELECT NOW()", null, 12L, true)
+        );
     }
 
     @Test
@@ -110,17 +105,11 @@ class EntradaHistorialTest {
         assertNotEquals(base, "cadena_no_valida");
     }
 
-    @Test
-    void debeAceptarTodosLosCamposNulosYDuracionNegativaSinLanzarExcepcion() {
-        EntradaHistorial entrada = assertDoesNotThrow(
-                () -> new EntradaHistorial(1000L, null, null, -1L, false));
-
-        assertNotNull(entrada);
-        assertEquals(1000L, entrada.timestamp());
-        assertNull(entrada.query());
-        assertNull(entrada.baseDatos());
-        assertEquals(-1L, entrada.duracionMs());
-        assertFalse(entrada.exitosa());
-        assertNotNull(entrada.toString());
+        @Test
+    void queryYBaseDatosNulasConDuracionNegativaDebeLanzarNullPointerException() {
+        assertThrows(
+                NullPointerException.class,
+                () -> new EntradaHistorial(1000L, null, null, -1L, false)
+        );
     }
 }
