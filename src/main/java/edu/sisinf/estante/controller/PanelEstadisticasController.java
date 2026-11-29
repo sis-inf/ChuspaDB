@@ -9,12 +9,12 @@ import javafx.scene.control.Label;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Controller del panel de estadísticas de la sesión actual.
@@ -46,6 +46,7 @@ public class PanelEstadisticasController {
 
     /** Historial de resultados de queries de la sesión actual. */
     private final List<ResultadoQuery> historial = new CopyOnWriteArrayList<>();
+    private final AtomicLong generacionEstado = new AtomicLong(0);
 
     /**
      * Agrega un resultado al historial de la sesión
@@ -66,52 +67,43 @@ public class PanelEstadisticasController {
         }
     }
 
-    public void registrarFalloSql(Throwable error, long tiempoMs) {
+        public void registrarFalloSql(Throwable error, long tiempoMs) {
         if (error == null) {
             logger.warn("registrarFalloSql invocada con excepción nula.");
             return;
         }
         String detalle = manejarExcepcionSql("durante ejecución SQL", error);
         try {
-            ResultadoQuery resultadoError = ResultadoQuery.error(detalle, Math.max(0L, tiempoMs));
+            ResultadoQuery resultadoError = ResultadoQuery.deError(detalle, Math.max(0L, tiempoMs));
             agregarResultado(resultadoError);
         } catch (Exception ex) {
             logger.error("No se pudo construir ResultadoQuery de error en PanelEstadisticasController.", ex);
         }
     }
 
-    /**
-     * Actualiza los labels con las estadísticas calculadas
-     * a partir del historial de queries de la sesión.
-     * Se invoca cada vez que se abre el panel o se agrega un resultado.
-     */
     public void actualizar() {
-        try {
-            ResumenEstadisticas resumen = calcularResumen(historial);
-            aplicarResumenEnUI(resumen);
-        } catch (Exception ex) {
-            manejarExcepcionSql("al calcular estadísticas de sesión", ex);
-        }
-    }
-
-    public void actualizarAsincrono() {
+        final long generacionActual = generacionEstado.incrementAndGet();
         final List<ResultadoQuery> instantanea = List.copyOf(historial);
+
         CompletableFuture.supplyAsync(() -> calcularResumen(instantanea), ESTADISTICAS_EXECUTOR)
                 .whenComplete((resumen, ex) -> {
                     if (ex != null) {
-                        manejarExcepcionSql("al calcular estadísticas asíncronas", ex);
+                        manejarExcepcionSql("al calcular estadísticas de sesión", ex);
                         return;
                     }
-                    aplicarResumenEnUI(resumen);
+                    if (generacionActual != generacionEstado.get()) {
+                        logger.debug("Se descartó actualización asíncrona obsoleta (generación {} != {}).",
+                                generacionActual, generacionEstado.get());
+                        return;
+                    }
+                    aplicarResumenEnUI(resumen, generacionActual);
                 });
     }
 
-    /**
-     * Limpia el historial de la sesión y reinicia las estadísticas.
-     */
     public void limpiar() {
+        final long generacionLimpia = generacionEstado.incrementAndGet();
         historial.clear();
-        actualizar();
+        aplicarResumenEnUI(new ResumenEstadisticas(0, 0, 0, 0L, 0), generacionLimpia);
     }
 
     private ResumenEstadisticas calcularResumen(List<ResultadoQuery> registros) {
@@ -147,8 +139,11 @@ public class PanelEstadisticasController {
         return new ResumenEstadisticas(total, exitosas, fallidas, promedio, maxFilas);
     }
 
-    private void aplicarResumenEnUI(ResumenEstadisticas resumen) {
+    private void aplicarResumenEnUI(ResumenEstadisticas resumen, long generacionEsperada) {
         ejecutarEnHiloUI(() -> {
+            if (generacionEsperada != generacionEstado.get()) {
+                return;
+            }
             if (labelTotalQueries != null) {
                 labelTotalQueries.setText(String.valueOf(resumen.total()));
             }
