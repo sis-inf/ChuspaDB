@@ -25,16 +25,26 @@ import java.util.Objects;
 /**
  * Servicio encargado de gestionar las consultas favoritas,
  * permitiendo organizarlas por categoría y persistirlas en JSON.
+ *
+ * <p>Los nombres se comparan siempre normalizados (sin espacios
+ * extremos y sin distinguir mayúsculas) mediante {@link #clave(String)}.
  */
 public class GestorFavoritos {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GestorFavoritos.class);
+    private static final String CAMPO_CATEGORIA = "categoria";
 
     private final List<FavoritoQuery> favoritos;
     private final Map<String, String> categorias;
     private final File archivoPersistencia;
     private final ObjectMapper mapper;
 
+    /**
+     * Crea el gestor y carga los favoritos guardados.
+     *
+     * @throws UncheckedIOException si el archivo no se puede leer
+     * @throws IllegalStateException si el archivo tiene un formato inválido
+     */
     public GestorFavoritos() {
         this.mapper = new ObjectMapper();
         this.mapper.enable(SerializationFeature.INDENT_OUTPUT);
@@ -48,7 +58,7 @@ public class GestorFavoritos {
         this.favoritos = new ArrayList<>();
         this.categorias = new HashMap<>();
 
-        obtenerTodos();
+        cargarDesdeArchivo();
     }
 
     public void agregar(FavoritoQuery favorito) {
@@ -57,24 +67,25 @@ public class GestorFavoritos {
 
     public void agregar(FavoritoQuery favorito, String categoria) {
         Objects.requireNonNull(favorito, "El favorito no puede ser nulo");
+        String clave = clave(favorito.nombre());
 
-        if (buscar(favorito.nombre()) != null) {
+        if (contiene(clave)) {
             throw new IllegalArgumentException(
                     "Ya existe una consulta guardada con el nombre: "
-                            + favorito.nombre());
+                            + favorito.nombre().trim());
         }
 
         favoritos.add(favorito);
-
-        if (categoria != null && !categoria.isBlank()) {
-            categorias.put(clave(favorito.nombre()), categoria.trim());
+        String categoriaNormalizada = normalizarCategoria(categoria);
+        if (!categoriaNormalizada.isEmpty()) {
+            categorias.put(clave, categoriaNormalizada);
         }
 
         try {
             guardarEnArchivo();
         } catch (UncheckedIOException e) {
-            favoritos.remove(favorito);
-            categorias.remove(clave(favorito.nombre()));
+            favoritos.remove(favoritos.size() - 1);
+            categorias.remove(clave);
             throw e;
         }
 
@@ -82,91 +93,130 @@ public class GestorFavoritos {
     }
 
     public void eliminar(String nombre) {
-        validarTexto(nombre, "nombre");
+        String clave = clave(nombre);
 
-        boolean removido = favoritos.removeIf(
-                f -> f.nombre().equalsIgnoreCase(nombre.trim()));
-
-        categorias.remove(clave(nombre));
-
-        if (removido) {
-            guardarEnArchivo();
-            LOGGER.debug("Favorito eliminado: {}", nombre);
-        } else {
+        int indice = indiceDe(clave);
+        if (indice < 0) {
             LOGGER.debug("No se encontró el favorito a eliminar: {}", nombre);
+            return;
         }
+
+        FavoritoQuery removido = favoritos.remove(indice);
+        String categoriaAnterior = categorias.remove(clave);
+
+        try {
+            guardarEnArchivo();
+        } catch (UncheckedIOException e) {
+            favoritos.add(indice, removido);
+            if (categoriaAnterior != null) {
+                categorias.put(clave, categoriaAnterior);
+            }
+            LOGGER.warn("Se restauró el favorito {} porque falló el guardado", nombre);
+            throw e;
+        }
+
+        LOGGER.debug("Favorito eliminado: {}", nombre);
     }
 
     public FavoritoQuery buscar(String nombre) {
-        validarTexto(nombre, "nombre");
-
-        return favoritos.stream()
-                .filter(f -> f.nombre().equalsIgnoreCase(nombre.trim()))
-                .findFirst()
-                .orElse(null);
+        int indice = indiceDe(clave(nombre));
+        return indice < 0 ? null : favoritos.get(indice);
     }
 
+    /**
+     * Recarga los favoritos desde el archivo y devuelve una copia.
+     *
+     * @throws UncheckedIOException si el archivo no se puede leer
+     * @throws IllegalStateException si el archivo tiene un formato inválido;
+     *         en ese caso el estado en memoria no se modifica
+     */
     public List<FavoritoQuery> obtenerTodos() {
-        favoritos.clear();
-        categorias.clear();
-
-        if (!archivoPersistencia.exists()
-                || archivoPersistencia.length() == 0) {
-            LOGGER.debug("No hay archivo de favoritos para cargar");
-            return new ArrayList<>();
-        }
-
-        try {
-            JsonNode datos = mapper.readTree(archivoPersistencia);
-
-            if (!datos.isArray()) {
-                throw new IllegalStateException(
-                        "El archivo de favoritos no contiene una lista JSON válida");
-            }
-
-            for (JsonNode nodo : datos) {
-                String categoria = nodo.has("categoria")
-                        ? nodo.get("categoria").asText("")
-                        : "";
-
-                ObjectNode favoritoJson = nodo.deepCopy();
-                favoritoJson.remove("categoria");
-
-                FavoritoQuery favorito = mapper.treeToValue(
-                        favoritoJson, FavoritoQuery.class);
-
-                favoritos.add(favorito);
-
-                if (!categoria.isBlank()) {
-                    categorias.put(clave(favorito.nombre()), categoria);
-                }
-            }
-
-        } catch (IOException | IllegalArgumentException | IllegalStateException e) {
-            favoritos.clear();
-            categorias.clear();
-            LOGGER.warn("No se pudieron cargar los favoritos desde {}",
-                    archivoPersistencia, e);
-            return new ArrayList<>();
-        }
-
-        LOGGER.debug("Favoritos cargados: {}", favoritos.size());
+        cargarDesdeArchivo();
         return new ArrayList<>(favoritos);
     }
 
     public List<FavoritoQuery> obtenerPorCategoria(String categoria) {
         validarTexto(categoria, "categoria");
+        String buscada = categoria.trim();
 
         return favoritos.stream()
-                .filter(f -> categoria.trim().equalsIgnoreCase(
+                .filter(f -> buscada.equalsIgnoreCase(
                         categorias.get(clave(f.nombre()))))
                 .toList();
     }
 
     public String obtenerCategoria(FavoritoQuery favorito) {
         Objects.requireNonNull(favorito, "El favorito no puede ser nulo");
-
         return categorias.getOrDefault(clave(favorito.nombre()), "");
+    }
+
+    private void cargarDesdeArchivo() {
+        if (!archivoPersistencia.exists() || archivoPersistencia.length() == 0) {
+            favoritos.clear();
+            categorias.clear();
+            LOGGER.debug("No hay archivo de favoritos para cargar");
+            return;
+        }
+
+        JsonNode datos;
+        try {
+            datos = mapper.readTree(archivoPersistencia);
+        } catch (IOException e) {
+            LOGGER.error("No se pudo leer {}", archivoPersistencia, e);
+            throw new UncheckedIOException(
+                    "Error al leer las consultas favoritas desde JSON", e);
+        }
+
+        if (datos == null || !datos.isArray()) {
+            throw new IllegalStateException(
+                    "El archivo de favoritos no contiene una lista JSON válida");
+        }
+
+        List<FavoritoQuery> cargados = new ArrayList<>();
+        Map<String, String> categoriasCargadas = new HashMap<>();
+
+        int posicion = 0;
+        for (JsonNode nodo : datos) {
+            if (!nodo.isObject()) {
+                throw new IllegalStateException(
+                        "El elemento " + posicion + " del archivo de favoritos no es un objeto JSON");
+            }
+
+            ObjectNode favoritoJson = ((ObjectNode) nodo).deepCopy();
+            JsonNode categoriaNodo = favoritoJson.remove(CAMPO_CATEGORIA);
+            if (categoriaNodo != null && !categoriaNodo.isNull() && !categoriaNodo.isTextual()) {
+                throw new IllegalStateException(
+                        "La categoría del elemento " + posicion + " debe ser texto");
+            }
+
+            FavoritoQuery favorito;
+            try {
+                favorito = mapper.treeToValue(favoritoJson, FavoritoQuery.class);
+            } catch (IOException | IllegalArgumentException e) {
+                throw new IllegalStateException(
+                        "El elemento " + posicion + " del archivo de favoritos es inválido", e);
+            }
+
+            String clave = clave(favorito.nombre());
+            if (categoriasCargadas.containsKey(clave) || contieneEn(cargados, clave)) {
+                throw new IllegalStateException(
+                        "El archivo de favoritos tiene el nombre duplicado: " + favorito.nombre());
+            }
+
+            cargados.add(favorito);
+            String categoria = normalizarCategoria(
+                    categoriaNodo == null || categoriaNodo.isNull() ? "" : categoriaNodo.asText());
+            if (!categoria.isEmpty()) {
+                categoriasCargadas.put(clave, categoria);
+            }
+            posicion++;
+        }
+
+        favoritos.clear();
+        favoritos.addAll(cargados);
+        categorias.clear();
+        categorias.putAll(categoriasCargadas);
+        LOGGER.debug("Favoritos cargados: {}", favoritos.size());
     }
 
     private void guardarEnArchivo() {
@@ -175,10 +225,8 @@ public class GestorFavoritos {
 
             for (FavoritoQuery favorito : favoritos) {
                 ObjectNode nodo = mapper.valueToTree(favorito);
-
-                nodo.put("categoria",
+                nodo.put(CAMPO_CATEGORIA,
                         categorias.getOrDefault(clave(favorito.nombre()), ""));
-
                 datos.add(nodo);
             }
 
@@ -193,15 +241,37 @@ public class GestorFavoritos {
         }
     }
 
+    private boolean contiene(String clave) {
+        return indiceDe(clave) >= 0;
+    }
+
+    private int indiceDe(String clave) {
+        for (int i = 0; i < favoritos.size(); i++) {
+            if (clave(favoritos.get(i).nombre()).equals(clave)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static boolean contieneEn(List<FavoritoQuery> lista, String clave) {
+        return lista.stream().anyMatch(f -> clave(f.nombre()).equals(clave));
+    }
+
+    private static String normalizarCategoria(String categoria) {
+        return categoria == null ? "" : categoria.trim();
+    }
+
     private static void validarTexto(String valor, String campo) {
         Objects.requireNonNull(valor, "El " + campo + " no puede ser nulo");
         if (valor.isBlank()) {
-            throw new IllegalArgumentException(
-                    "El " + campo + " no puede estar vacío");
+            throw new IllegalArgumentException("El " + campo + " no puede estar vacío");
         }
     }
 
+    /** Única regla de normalización de nombres usada en toda la clase. */
     private static String clave(String nombre) {
+        validarTexto(nombre, "nombre");
         return nombre.trim().toLowerCase(Locale.ROOT);
     }
 }
