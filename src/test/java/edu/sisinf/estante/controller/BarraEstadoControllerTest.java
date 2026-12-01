@@ -118,8 +118,10 @@ class BarraEstadoControllerTest {
      * encolado con runLater; sin toolkit el controlador actualiza directamente en el hilo actual.
      */
     private static String texto(Label label) {
-        if (toolkitActivo) {
-            CountDownLatch procesado = new CountDownLatch(1);
+        CountDownLatch procesado = new CountDownLatch(1);
+        try {
+            // Otro test puede iniciar JavaFX después de esta clase. En ese caso las
+            // actualizaciones pasan a ser asíncronas aunque toolkitActivo fuera false.
             Platform.runLater(procesado::countDown);
             try {
                 if (!procesado.await(5, TimeUnit.SECONDS)) {
@@ -129,6 +131,8 @@ class BarraEstadoControllerTest {
                 Thread.currentThread().interrupt();
                 fail("Interrumpido mientras se esperaba al hilo de JavaFX.");
             }
+        } catch (IllegalStateException toolkitNoIniciado) {
+            // Sin toolkit, el controlador actualiza el Label directamente.
         }
         return label.getText();
     }

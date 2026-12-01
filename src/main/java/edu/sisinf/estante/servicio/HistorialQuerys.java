@@ -118,7 +118,7 @@ public class HistorialQuerys {
         String baseLimpia = baseDatos.trim();
         List<EntradaHistorial> filtradas = new ArrayList<>();
         for (EntradaHistorial entrada : historial) {
-            if (entrada != null && baseLimpia.equalsIgnoreCase(entrada.getBaseDatos())) {
+            if (entrada != null && baseLimpia.equalsIgnoreCase(entrada.baseDatos())) {
                 filtradas.add(entrada);
             }
         }
@@ -135,7 +135,7 @@ public class HistorialQuerys {
     public List<EntradaHistorial> obtenerSoloExitosas() {
         List<EntradaHistorial> filtradas = new ArrayList<>();
         for (EntradaHistorial entrada : historial) {
-            if (entrada != null && entrada.isExitosa()) {
+            if (entrada != null && entrada.exitosa()) {
                 filtradas.add(entrada);
             }
         }
