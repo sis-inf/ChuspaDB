@@ -21,6 +21,7 @@ module edu.sisinf.chuspadb {
     requires com.fasterxml.jackson.databind;
     requires org.slf4j;
     requires org.apache.poi.ooxml;
+    requires org.fxmisc.richtext;
 
     // ── Apertura por reflexión (FXML + Jackson) ───────────────────────────────
 

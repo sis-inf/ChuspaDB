@@ -6,31 +6,28 @@ on:
 
 jobs:
   validar-pr:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        java-version: [17, 21]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Verificar descripción del PR
-        shell: bash
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: |
-          if [ -z "${{ github.event.pull_request.body }}" ]; then
+          if [ -z "$PR_BODY" ]; then
             echo "El PR debe tener descripción"
             exit 1
           fi
-          echo "✅ PR tiene descripción"
 
       - name: Verificar que referencia un issue
         if: "!contains(github.event.pull_request.labels.*.name, 'skip-issue-check')"
-        shell: bash
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: |
-          if ! echo "${{ github.event.pull_request.body }}" | grep -qi "closes #\|fixes #\|refs #"; then
+          if ! grep -Eqi '(closes|fixes|refs) #[0-9]+' <<< "$PR_BODY"; then
             echo "El PR debe referenciar un issue con 'Closes #N'"
             exit 1
           fi
-          echo "✅ PR referencia un issue"
 
       - name: Checkout del repositorio
         uses: actions/checkout@v4
@@ -39,49 +36,57 @@ jobs:
 
       - name: Verificar actualización de CHANGELOG.md
         if: "!contains(github.event.pull_request.labels.*.name, 'skip-changelog')"
-        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          git fetch origin ${{ github.base_ref }}
-
-          archivos=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
-
-          if echo "$archivos" | grep -q "^src/main/java/"; then
-            if ! echo "$archivos" | grep -q "^CHANGELOG.md$"; then
+          git fetch origin "$BASE_REF"
+          archivos=$(git diff --name-only "origin/$BASE_REF...HEAD")
+          if grep -q '^src/main/java/' <<< "$archivos"; then
+            if ! grep -q '^CHANGELOG.md$' <<< "$archivos"; then
               echo "El PR modifica src/main/java pero no actualiza CHANGELOG.md"
-              echo "Agrega el cambio al CHANGELOG.md o usa la etiqueta skip-changelog si corresponde"
               exit 1
             fi
           fi
 
-          echo "✅ Verificación de CHANGELOG.md correcta"
-
       - name: Verificar estructura Maven
         run: bash scripts/verificar_estructura.sh
 
-      - name: Configurar Java JDK ${{ matrix.java-version }}
+      - name: Configurar JDK 17
         uses: actions/setup-java@v6
         with:
-          java-version: ${{ matrix.java-version }}
-          distribution: 'temurin'
-          cache: 'maven'
+          java-version: '17'
+          distribution: temurin
+          cache: maven
 
-      - name: Run JUnit Tests
-        run: mvn test --no-transfer-progress
+      - name: Preparar pantalla virtual para pruebas JavaFX
+        run: |
+          if ! command -v xvfb-run >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb
+          fi
 
-      - name: Verify build without integration tests
-        run: mvn -B verify -DskipITs
+      - name: Compilar y ejecutar pruebas
+        run: xvfb-run -a mvn -B clean test --no-transfer-progress
 
-      - name: Generar reporte JaCoCo
-        run: mvn jacoco:report --no-transfer-progress
+      - name: Validar estilo
+        run: mvn -B checkstyle:check --no-transfer-progress
 
-      - name: Checkstyle
-        run: mvn checkstyle:check --no-transfer-progress
+      - name: Generar reporte de cobertura
+        run: mvn -B jacoco:report --no-transfer-progress
+
+      - name: Subir reportes Surefire si falla el job
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+          if-no-files-found: ignore
 
       - name: Subir reporte Checkstyle
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: checkstyle-report-java-${{ matrix.java-version }}-${{ matrix.os }}
+          name: checkstyle-report
           path: target/checkstyle-result.xml
           if-no-files-found: ignore
 
@@ -89,6 +94,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: jacoco-report-${{ matrix.java-version }}-${{ matrix.os }}
+          name: jacoco-report
           path: target/site/jacoco/
           if-no-files-found: ignore

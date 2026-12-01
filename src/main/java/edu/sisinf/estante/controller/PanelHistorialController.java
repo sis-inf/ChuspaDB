@@ -1,6 +1,6 @@
 package edu.sisinf.chuspadb.controller;
 
-import edu.sisinf.chuspadb.core.ErrorChuspaDB;
+import edu.sisinf.chuspadb.core.ErrorEstante;
 import edu.sisinf.chuspadb.core.ErrorConexion;
 import edu.sisinf.chuspadb.core.ErrorQuery;
 import edu.sisinf.chuspadb.modelo.EntradaHistorial;
@@ -344,7 +344,7 @@ public class PanelHistorialController {
             profundidad++;
         }
 
-        if (error instanceof ErrorChuspaDB) {
+        if (error instanceof ErrorEstante) {
             return "Error de la aplicación: " + mensajeSeguro(error);
         }
         return "Error inesperado al cargar el historial: " + mensajeSeguro(error);

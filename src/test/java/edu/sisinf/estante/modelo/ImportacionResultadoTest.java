@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ImportacionResultadoTest {
@@ -61,14 +62,11 @@ class ImportacionResultadoTest {
     }
 
     @Test
-    void manejaListaDeErroresNulaYComparacionConNulo() {
-        ImportacionResultado conErroresNulos = new ImportacionResultado(2, 1, null);
-
-        assertEquals(2, conErroresNulos.filasInsertadas());
-        assertEquals(1, conErroresNulos.filasFallidas());
-        assertNull(conErroresNulos.errores());
-        assertNotNull(conErroresNulos.toString());
-        assertNotEquals(null, conErroresNulos);
+    void rechazaListaDeErroresNulaYComparacionConNulo() {
+        assertThrows(NullPointerException.class,
+                () -> new ImportacionResultado(2, 1, null));
+        ImportacionResultado resultado = new ImportacionResultado(2, 1, List.of("error"));
+        assertNotEquals(null, resultado);
     }
 
     @Test
