@@ -38,6 +38,9 @@ public class VentanaPrincipalController {
     private MenuItem menuAcercaDe;
 
     @FXML
+    private MenuItem menuLimpiarEstadisticas;
+
+    @FXML
     private StackPane contenedorArbol;
 
     @FXML
@@ -45,6 +48,9 @@ public class VentanaPrincipalController {
 
     @FXML
     private StackPane contenedorResultado;
+
+    @FXML
+    private StackPane contenedorEstadisticas;
 
     @FXML
     private StackPane contenedorBarraEstado;
@@ -189,6 +195,10 @@ public class VentanaPrincipalController {
         return menuAcercaDe;
     }
 
+    public MenuItem getMenuLimpiarEstadisticas() {
+        return menuLimpiarEstadisticas;
+    }
+
     public StackPane getContenedorArbol() {
         return contenedorArbol;
     }
@@ -199,6 +209,10 @@ public class VentanaPrincipalController {
 
     public StackPane getContenedorResultado() {
         return contenedorResultado;
+    }
+
+    public StackPane getContenedorEstadisticas() {
+        return contenedorEstadisticas;
     }
 
     public StackPane getContenedorBarraEstado() {
