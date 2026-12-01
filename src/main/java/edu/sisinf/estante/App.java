@@ -3,6 +3,7 @@ package edu.sisinf.chuspadb;
 import edu.sisinf.chuspadb.config.ConfiguracionApp;
 import edu.sisinf.chuspadb.controller.*;
 import edu.sisinf.chuspadb.core.ErrorConexion;
+import edu.sisinf.chuspadb.core.ErrorQuery;
 import edu.sisinf.chuspadb.dao.*;
 import edu.sisinf.chuspadb.modelo.Conexion;
 import edu.sisinf.chuspadb.modelo.Esquema;
@@ -47,6 +48,7 @@ public class App extends Application {
     private PanelArbolConexionesController arbolController;
     private PanelEditorSQLController editorController;
     private PanelResultadoQueryController resultadoController;
+    private PanelEstadisticasController estadisticasController;
     private BarraEstadoController barraEstadoController;
 
     private IRepositorioConexiones repositorio;
@@ -110,6 +112,8 @@ public class App extends Application {
 
         cargarPanelResultado(principalController);
 
+        cargarPanelEstadisticas(principalController);
+
         cargarBarraEstado(principalController);
 
         conectarHandlers(stage, principalController);
@@ -120,8 +124,8 @@ public class App extends Application {
 
         Scene scene = new Scene(root);
         URL cssUrl = Objects.requireNonNull(
-                getClass().getResource("/css/chuspadb.css"),
-                "No se encontró la hoja de estilos /css/chuspadb.css"
+                getClass().getResource("/css/estante.css"),
+                "No se encontró la hoja de estilos /css/estante.css"
         );
         scene.getStylesheets().add(cssUrl.toExternalForm());
         
@@ -221,6 +225,24 @@ public class App extends Application {
         logger.debug("Barra de estado cargada.");
     }
 
+    private void cargarPanelEstadisticas(
+            VentanaPrincipalController principal
+    ) throws Exception {
+        Objects.requireNonNull(principal, "VentanaPrincipalController no puede ser nulo.");
+        URL recurso = Objects.requireNonNull(
+                getClass().getResource("/fxml/PanelEstadisticas.fxml"),
+                "No se encontró /fxml/PanelEstadisticas.fxml"
+        );
+
+        FXMLLoader loader = new FXMLLoader(recurso);
+        Parent root = loader.load();
+        estadisticasController = Objects.requireNonNull(
+                loader.getController(), "No se pudo inicializar PanelEstadisticasController"
+        );
+        principal.getContenedorEstadisticas().getChildren().add(root);
+        logger.debug("Panel de estadísticas cargado.");
+    }
+
     private void conectarHandlers(
             Stage stage,
             VentanaPrincipalController principal
@@ -254,6 +276,9 @@ public class App extends Application {
 
         resultadoController
                 .setOnExportar(this::exportarCSV);
+
+        principal.getMenuLimpiarEstadisticas()
+                .setOnAction(e -> estadisticasController.limpiar());
         logger.debug("Manejadores de eventos conectados correctamente.");
     }
 
@@ -387,9 +412,13 @@ public class App extends Application {
 
         } catch (IllegalStateException e) {
 
+            estadisticasController.registrarFalloSql(e, 0L);
+
             throw e;
 
         } catch (ErrorConexion e) {
+
+            estadisticasController.registrarFalloSql(e, 0L);
 
             mostrarError(
                     "Error de conexión",
@@ -398,6 +427,8 @@ public class App extends Application {
             );
 
         } catch (Exception e) {
+
+            estadisticasController.registrarFalloSql(e, 0L);
 
             mostrarError(
                     "Error",
@@ -410,6 +441,8 @@ public class App extends Application {
     private void ejecutarSQL(String sql) {
         if (sql == null || sql.isBlank()) {
             logger.warn("Se intentó ejecutar una consulta SQL nula o vacía.");
+            estadisticasController.registrarFalloSql(
+                    new ErrorQuery("La sentencia SQL está vacía"), 0L);
             editorController.ocultarSpinner();
             mostrarError(
                     "Consulta inválida",
@@ -421,6 +454,8 @@ public class App extends Application {
 
         if (conexionActiva == null || conexionInfoActiva == null || daoActivo == null) {
             logger.warn("Intento de ejecutar SQL sin una conexión activa válida.");
+            estadisticasController.registrarFalloSql(
+                    new ErrorConexion("No existe conexión activa"), 0L);
             mostrarError(
                     "Sin conexión",
                     "No existe conexión activa",
@@ -455,6 +490,11 @@ public class App extends Application {
     }
 
     private void manejarResultadoQuery(ResultadoQuery resultado) {
+        mostrarResultadoQuery(resultado);
+        estadisticasController.agregarResultado(resultado);
+    }
+
+    private void mostrarResultadoQuery(ResultadoQuery resultado) {
         if (resultado == null) {
             logger.warn("Se recibió un ResultadoQuery nulo.");
             editorController.ocultarSpinner();
@@ -501,7 +541,10 @@ public class App extends Application {
                         0
                 );
 
-        manejarResultadoQuery(resultado);
+        if (!(causa instanceof EjecutorQueryAsync.ConsultaCancelada)) {
+            estadisticasController.registrarFalloSql(causa, 0L);
+        }
+        mostrarResultadoQuery(resultado);
     }
 
     private void exportarCSV(ResultadoQuery resultado) {

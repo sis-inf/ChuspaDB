@@ -8,6 +8,7 @@ y este proyecto adhiere a [SemVer](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Añadido
+- Panel de estadísticas de la sesión integrado en la ventana principal, con registro de resultados y errores y opción para limpiar los contadores; la ventana carga la hoja de estilos existente para poder iniciar.
 - Documentación detallada de Casos de Uso del sistema.
 - Diccionario de datos con la estructura de las tablas `libros`, `socios` y `prestamos`.
 - Guía de instalación y configuración para entorno local.
