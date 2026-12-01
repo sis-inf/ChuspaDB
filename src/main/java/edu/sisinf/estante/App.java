@@ -124,8 +124,8 @@ public class App extends Application {
 
         Scene scene = new Scene(root);
         URL cssUrl = Objects.requireNonNull(
-                getClass().getResource("/css/chuspadb.css"),
-                "No se encontró la hoja de estilos /css/chuspadb.css"
+                getClass().getResource("/css/estante.css"),
+                "No se encontró la hoja de estilos /css/estante.css"
         );
         scene.getStylesheets().add(cssUrl.toExternalForm());
         
