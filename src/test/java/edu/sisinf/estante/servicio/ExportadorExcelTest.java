@@ -251,10 +251,10 @@ class ExportadorExcelTest {
     }
 
     /**
-     * Verifica que un destino que es un directorio lanza ErrorPersistencia.
+     * Verifica que un destino que es un directorio se rechaza antes de escribir.
      */
     @Test
-    void exportar_debeLanzarErrorPersistenciaSiElDestinoEsUnDirectorio() {
+    void exportar_debeRechazarUnDirectorioComoDestino() {
         ResultadoQuery resultado = ResultadoQuery.deLectura(
                 List.of("id"),
                 List.of(List.of(1)),
@@ -262,20 +262,19 @@ class ExportadorExcelTest {
         );
         File directorio = directorioTemp.toFile();
 
-        ErrorPersistencia error = assertThrows(
-                ErrorPersistencia.class,
+        IllegalArgumentException error = assertThrows(
+                IllegalArgumentException.class,
                 () -> exportador.exportar(resultado, directorio)
         );
 
-        assertEquals("Error al exportar archivo Excel", error.getMessage());
-        assertNotNull(error.getCause());
+        assertTrue(error.getMessage().contains("directorio"));
     }
 
     /**
-     * Verifica que una carpeta destino inexistente lanza ErrorPersistencia.
+     * Verifica que una carpeta destino inexistente se rechaza antes de escribir.
      */
     @Test
-    void exportar_debeLanzarErrorPersistenciaSiLaCarpetaDestinoNoExiste() {
+    void exportar_debeRechazarSiLaCarpetaDestinoNoExiste() {
         ResultadoQuery resultado = ResultadoQuery.deLectura(
                 List.of("id"),
                 List.of(List.of(1)),
@@ -283,12 +282,12 @@ class ExportadorExcelTest {
         );
         File archivo = directorioTemp.resolve("no-existe").resolve("salida.xlsx").toFile();
 
-        ErrorPersistencia error = assertThrows(
-                ErrorPersistencia.class,
+        IllegalArgumentException error = assertThrows(
+                IllegalArgumentException.class,
                 () -> exportador.exportar(resultado, archivo)
         );
 
-        assertEquals("Error al exportar archivo Excel", error.getMessage());
+        assertTrue(error.getMessage().contains("carpeta destino"));
         assertFalse(archivo.exists());
     }
 
@@ -430,10 +429,10 @@ class ExportadorExcelTest {
     }
 
     /**
-     * Verifica que una fila con mas valores que columnas escribe todas sus celdas.
+     * Verifica que una fila con más valores que columnas se rechaza.
      */
     @Test
-    void exportar_debeEscribirTodasLasCeldasDeUnaFilaMasLargaQueLasColumnas() throws IOException {
+    void exportar_debeRechazarFilaMasLargaQueLasColumnas() {
         ResultadoQuery resultado = ResultadoQuery.deLectura(
                 List.of("id"),
                 List.of(List.of(1, "extra")),
@@ -441,21 +440,17 @@ class ExportadorExcelTest {
         );
 
         File archivo = archivoTemp("fila-larga.xlsx");
-        exportador.exportar(resultado, archivo);
-
-        try (XSSFWorkbook workbook = leer(archivo)) {
-            Sheet hoja = workbook.getSheet("Resultado");
-
-            assertNull(hoja.getRow(0).getCell(1));
-            assertEquals("extra", hoja.getRow(1).getCell(1).getStringCellValue());
-        }
+        ErrorPersistencia error = assertThrows(ErrorPersistencia.class,
+                () -> exportador.exportar(resultado, archivo));
+        assertTrue(error.getMessage().contains("2 valores, pero hay 1 columnas"));
+        assertFalse(archivo.exists());
     }
 
     /**
-     * Verifica que una fila con menos valores que columnas no crea las celdas faltantes.
+     * Verifica que una fila con menos valores que columnas se rechaza.
      */
     @Test
-    void exportar_noDebeCrearCeldasFaltantesEnUnaFilaMasCorta() throws IOException {
+    void exportar_debeRechazarFilaMasCortaQueLasColumnas() {
         ResultadoQuery resultado = ResultadoQuery.deLectura(
                 List.of("id", "nombre"),
                 List.of(List.of(1)),
@@ -463,14 +458,10 @@ class ExportadorExcelTest {
         );
 
         File archivo = archivoTemp("fila-corta.xlsx");
-        exportador.exportar(resultado, archivo);
-
-        try (XSSFWorkbook workbook = leer(archivo)) {
-            Row fila = workbook.getSheet("Resultado").getRow(1);
-
-            assertEquals(1.0, fila.getCell(0).getNumericCellValue());
-            assertNull(fila.getCell(1));
-        }
+        ErrorPersistencia error = assertThrows(ErrorPersistencia.class,
+                () -> exportador.exportar(resultado, archivo));
+        assertTrue(error.getMessage().contains("1 valores, pero hay 2 columnas"));
+        assertFalse(archivo.exists());
     }
 
     /**

@@ -79,15 +79,15 @@ class GeneradorCreateTableTest {
     }
 
     @Test
-    void generar_debeLanzarNullPointerExceptionSiElDaoEsNulo() {
+    void generar_debeLanzarIllegalArgumentExceptionSiElDaoEsNulo() {
         assertThrows(
-                NullPointerException.class,
+                IllegalArgumentException.class,
                 () -> GeneradorCreateTable.generar(
                         TABLE_NAME, new Conexion(), null, TipoMotor.MYSQL));
     }
 
     @Test
-    void generar_debeLanzarNullPointerExceptionSiElNombreDeTablaEsNulo() throws SQLException {
+    void generar_debeLanzarIllegalArgumentExceptionSiElNombreDeTablaEsNulo() throws SQLException {
         IConexionDAO dao = mock(IConexionDAO.class);
         Connection connection = mock(Connection.class);
         DatabaseMetaData metadata = mock(DatabaseMetaData.class);
@@ -95,18 +95,18 @@ class GeneradorCreateTableTest {
         when(connection.getMetaData()).thenReturn(metadata);
 
         assertThrows(
-                NullPointerException.class,
+                IllegalArgumentException.class,
                 () -> GeneradorCreateTable.generar(
                         null, new Conexion(), dao, TipoMotor.MYSQL));
     }
 
     @Test
-    void generar_debeLanzarNullPointerExceptionSiUnaColumnaNoTieneNombre() throws SQLException {
+    void generar_debeLanzarSQLExceptionSiUnaColumnaNoTieneNombre() throws SQLException {
         Escenario escenario = preparar(TABLE_NAME, SIN_CLAVES, new String[][]{
                 {null, "INT", "10", "NO", "NO"}});
 
         assertThrows(
-                NullPointerException.class,
+                SQLException.class,
                 () -> GeneradorCreateTable.generar(
                         TABLE_NAME, new Conexion(), escenario.dao(), TipoMotor.MYSQL));
     }
@@ -142,14 +142,11 @@ class GeneradorCreateTableTest {
     }
 
     @Test
-    void generar_conTablaSinColumnasDebeProducirCuerpoVacio() throws SQLException {
-        String mysql = ddl(TipoMotor.MYSQL, SIN_CLAVES, new String[][]{});
-        String postgresql = ddl(TipoMotor.POSTGRESQL, SIN_CLAVES, new String[][]{});
-
-        assertEquals(
-                "CREATE TABLE `usuarios` (\n\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
-                mysql);
-        assertEquals("CREATE TABLE \"usuarios\" (\n\n);", postgresql);
+    void generar_conTablaSinColumnasDebeLanzarSQLException() {
+        assertThrows(SQLException.class,
+                () -> ddl(TipoMotor.MYSQL, SIN_CLAVES, new String[][]{}));
+        assertThrows(SQLException.class,
+                () -> ddl(TipoMotor.POSTGRESQL, SIN_CLAVES, new String[][]{}));
     }
 
     @Test

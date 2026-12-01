@@ -55,14 +55,11 @@ class ColumnaInfoTest {
     }
 
     @Test
-    void aceptaNombreYTipoSQLNulos() {
-        ColumnaInfo columna = assertDoesNotThrow(
-                () -> new ColumnaInfo(null, null, true, null, null, false)
-        );
-
-        assertNotNull(columna);
-        assertNull(columna.nombre());
-        assertNull(columna.tipoSQL());
+    void rechazaNombreYTipoSQLNulos() {
+        assertThrows(NullPointerException.class,
+                () -> new ColumnaInfo(null, "INT", true, null, null, false));
+        assertThrows(NullPointerException.class,
+                () -> new ColumnaInfo("id", null, true, null, null, false));
     }
 
     @Test
@@ -127,9 +124,9 @@ class ColumnaInfoTest {
     }
 
     @Test
-    void igualdadConTodosLosCamposNulos() {
-        ColumnaInfo columna1 = new ColumnaInfo(null, null, false, null, null, false);
-        ColumnaInfo columna2 = new ColumnaInfo(null, null, false, null, null, false);
+    void igualdadConCamposOpcionalesNulos() {
+        ColumnaInfo columna1 = new ColumnaInfo("id", "INT", false, null, null, false);
+        ColumnaInfo columna2 = new ColumnaInfo("id", "INT", false, null, null, false);
 
         assertEquals(columna1, columna2);
         assertEquals(columna1.hashCode(), columna2.hashCode());

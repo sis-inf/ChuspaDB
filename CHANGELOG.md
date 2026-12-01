@@ -20,6 +20,8 @@ y este proyecto adhiere a [SemVer](https://semver.org/spec/v2.0.0.html).
 - Herramienta de generación dinámica de sentencias mediante `GeneradorSQL`.
 
 ### Corregido
+- Compilación modular de RichTextFX, acceso a errores del historial y uso de los accesores de `EntradaHistorial`; CI con JDK 17 y pruebas JavaFX en pantalla virtual.
+- Pruebas antiguas que esperaban aceptar datos inválidos o exportaciones Excel con filas de longitud inconsistente.
 - Flujo de integración de Pull Requests apuntando correctamente a la rama `dev`.
 - Limpieza y reestructuración de archivos sueltos y temporales en la raíz del proyecto.
 - `EjecutorQuery.ejecutar()` ahora lanza `ErrorQuery` en vez de devolver `ResultadoQuery.deError(...)`, unificando el manejo de errores SQL con `ConnectionProvider` y conservando el mensaje original del error.
