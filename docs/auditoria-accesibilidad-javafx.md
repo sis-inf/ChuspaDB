@@ -6,7 +6,7 @@ Fecha de la auditoría: 2026-11-29.
 
 Se revisaron las 9 vistas de `src/main/resources/fxml/`, la hoja de estilos `src/main/resources/css/estante.css` y los puntos del código Java que cargan estilos o definen atajos (`App.java` y `PanelEditorSQLController.java`).
 
-Es una auditoría estática: se leyó el código, no se probó con lector de pantalla ni en un monitor real de 1280x720 (ver sección 10). Los contrastes se calcularon con la fórmula de luminancia relativa de WCAG 2.1; el umbral usado es AA, 4,5:1 para texto normal.
+Es una auditoría estática: se leyó el código, no se probó con lector de pantalla ni en un monitor real de 1280x720 (ver sección 10). En las tablas, «Estimado» indica una conclusión por lectura de FXML, CSS o código; «Verificado» solo se usa cuando el dato sale de una búsqueda o cálculo concreto sobre los archivos. Ninguna celda de 1280x720 corresponde a una prueba en pantalla. Los contrastes se calcularon con la fórmula de luminancia relativa de WCAG 2.1; el umbral usado es AA, 4,5:1 para texto normal.
 
 Documentos relacionados que esta auditoría no repite: `docs/accesibilidad.md` y `docs/atajos-teclado.md`.
 
@@ -14,16 +14,16 @@ Vistas revisadas: `BarraEstado`, `DialogoNuevaConexion`, `PanelArbolConexiones`,
 
 ## 2. Resumen por vista
 
-| Vista | Orden de tabulación | Atajos | Textos descriptivos | Contraste | 1280x720 |
+| Vista | Orden de tabulación | Atajos | Textos descriptivos | Contraste | 1280x720 (estimado, no verificado) |
 | --- | --- | --- | --- | --- | --- |
-| BarraEstado | Sin controles enfocables | No aplica | Etiquetas sin `accessibleText` | Correcto | Correcto |
-| DialogoNuevaConexion | Orden natural | Sin `defaultButton` ni `cancelButton` en el FXML | Campos sin `accessibleText` ni `labelFor` | Sin colores propios | Correcto (400 px) |
-| PanelArbolConexiones | Orden natural | Sin atajos | Botones `+`, `↺` y `−` sin descripción | Selección correcta | Correcto |
-| PanelEditorSQL | Orden natural, revisar el editor | Ctrl+Enter (solo con foco en el editor) | Spinner y editor sin `accessibleText` | Comentarios SQL no cumplen AA | Correcto |
-| PanelEstadisticas | Sin controles enfocables | No aplica | Valores sin asociar a su etiqueta | Sin colores propios | Correcto |
-| PanelHistorial | Orden natural | Sin atajos | Botón "Limpiar" ambiguo, lista sin `accessibleText` | Hoja de estilos inexistente | Correcto |
-| PanelInfoTabla | Orden natural | Sin atajos | Tabla sin `accessibleText` | Sin colores propios | Correcto (columnas suman 420 px) |
-| PanelResultadoQuery | Orden natural, botón deshabilitado al inicio | Sin atajo para exportar | Botón con texto, tabla sin `accessibleText` | Sin colores propios | Correcto |
+| BarraEstado | Sin controles enfocables | No aplica | Etiquetas sin `accessibleText` | Correcto | Estimado: sin problemas detectados en el FXML |
+| DialogoNuevaConexion | Orden natural | Sin `defaultButton` ni `cancelButton` en el FXML | Campos sin `accessibleText` ni `labelFor` | Sin colores propios | Estimado: sin problemas detectados en el FXML (400 px) |
+| PanelArbolConexiones | Orden natural | Sin atajos | Botones `+`, `↺` y `−` sin descripción | Selección correcta | Estimado: sin problemas detectados en el FXML |
+| PanelEditorSQL | Orden natural, revisar el editor | Ctrl+Enter (solo con foco en el editor) | Spinner y editor sin `accessibleText` | Comentarios SQL no cumplen AA | Estimado: sin problemas detectados en el FXML |
+| PanelEstadisticas | Sin controles enfocables | No aplica | Valores sin asociar a su etiqueta | Sin colores propios | Estimado: sin problemas detectados en el FXML |
+| PanelHistorial | Orden natural | Sin atajos | Botón "Limpiar" ambiguo, lista sin `accessibleText` | Hoja de estilos inexistente | Estimado: sin problemas detectados en el FXML |
+| PanelInfoTabla | Orden natural | Sin atajos | Tabla sin `accessibleText` | Sin colores propios | Estimado: sin problemas detectados en el FXML (columnas suman 420 px) |
+| PanelResultadoQuery | Orden natural, botón deshabilitado al inicio | Sin atajo para exportar | Botón con texto, tabla sin `accessibleText` | Sin colores propios | Estimado: sin problemas detectados en el FXML |
 | VentanaPrincipal | Menú, árbol, editor, resultados, barra de estado | Menús sin `accelerator` ni mnemónicos | Menús con texto | No aplica | Ventana de 700 px de alto (ver H7) |
 
 ## 3. Orden de tabulación y foco
@@ -76,6 +76,18 @@ En ningún FXML aparece `Tooltip`, `accessibleText`, `accessibleHelp` ni `labelF
 
 ## 7. Resolución 1280x720
 
+Ninguna de las conclusiones de esta sección se comprobó en pantalla. Se distingue qué sale de la lectura del código y qué es una estimación:
+
+| Aspecto | Tipo de evidencia | Fuente |
+| --- | --- | --- |
+| `VentanaPrincipal` fija `prefWidth="1100"` y `prefHeight="700"` | Verificado (lectura del FXML) | `VentanaPrincipal.fxml` |
+| No hay `setMinWidth` ni `setMinHeight` | Verificado (búsqueda en el código) | `src/main/java` |
+| El ancho de 1100 px cabe en 1280 px | Estimado | `prefWidth` frente a la resolución |
+| El alto de 700 px más barra de título y de tareas supera 720 px | Estimado | no se midió en pantalla |
+| Diálogo de 400 px y columnas de 420 px en total | Estimado | valores del FXML, sin renderizar |
+| Resto de vistas con tamaños flexibles | Estimado | `VBox.vgrow="ALWAYS"` |
+| Recorte real de la barra de herramientas al reducir la ventana | No verificado | requiere prueba en pantalla (ver sección 10) |
+
 - `VentanaPrincipal.fxml` fija `prefWidth="1100"` y `prefHeight="700"`. El ancho cabe; el alto, sumado a la barra de título y a la barra de tareas, supera los 720 px (estimación, a confirmar en pantalla).
 - No se encontró `setMinWidth` ni `setMinHeight` en el código: la ventana puede reducirse hasta recortar la barra de herramientas.
 - El resto de vistas usa tamaños flexibles (`VBox.vgrow="ALWAYS"`) o anchos pequeños (diálogo de 400 px, columnas de 420 px en total).
@@ -87,13 +99,14 @@ En ningún FXML aparece `Tooltip`, `accessibleText`, `accessibleHelp` ni `labelF
 | H1 | Alta | PanelArbolConexiones | Los botones `+`, `↺` y `−` no tienen descripción | `Tooltip` y `accessibleText` (ver 9.1) |
 | H2 | Alta | VentanaPrincipal, PanelResultadoQuery | Nueva conexión y exportar no tienen atajo; los menús no tienen `accelerator` | `accelerator` en el menú y opción de menú para exportar (ver 9.2) |
 | H3 | Alta | PanelEditorSQL | Posible trampa de foco en el `CodeArea` (por verificar) | Comprobar manualmente y documentar o permitir salir del editor con teclado |
+| H16 | Alta | App, PanelEditorSQL, PanelHistorial | `App.java` (líneas 122-125), `PanelEditorSQLController.java` (línea 102) y `PanelHistorial.fxml` (línea 14) cargan `/css/chuspadb.css`, pero en `src/main/resources/css/` solo existe `estante.css`. Consecuencia posible (estimada por lectura, no se ejecutó la aplicación): en `App.java` el recurso se pide con `Objects.requireNonNull`, por lo que se lanzaría un `NullPointerException` al crear la escena principal y la aplicación no abriría; en el editor SQL solo se registra una advertencia y queda sin estilos (sin los colores de sintaxis ni el contraste evaluado en H4); `PanelHistorial` quedaría sin estilos. | Unificar el nombre: renombrar `estante.css` a `chuspadb.css` con `git mv` (ningún archivo referencia `estante.css`) o cambiar las tres referencias a `estante.css`; después comprobar que la aplicación abre y que el editor aplica los estilos |
 | H4 | Media | PanelEditorSQL | Comentarios SQL con contraste 3,95:1 | Cambiar `.comment` a `#6b6b6b` (ver 9.4) |
 | H5 | Media | PanelEditorSQL | Ctrl+Enter solo funciona con el foco en el editor y solo con Ctrl | Registrar el atajo en la escena con `shortcut` (Ctrl o Cmd) |
 | H6 | Media | DialogoNuevaConexion | Sin `defaultButton` ni `cancelButton`; campos sin texto accesible | Ver 9.3 |
 | H7 | Media | VentanaPrincipal | Alto de 700 px y sin tamaño mínimo | Reducir `prefHeight` y definir un tamaño mínimo de ventana |
-| H8 | Media | PanelHistorial | Referencia `../css/chuspadb.css`, que no existe, y la clase `button-secundario` no está definida | Apuntar a `estante.css` o crear la clase (ver 9.5) |
+| H8 | Media | PanelHistorial | Referencia `../css/chuspadb.css` (ver H16) y la clase `button-secundario` no está definida | Resolver la hoja de estilos según H16 y definir la clase (ver 9.5) |
 | H9 | Media | Varias | Controles sin `accessibleText`: spinner, editor, árbol, lista, tablas y búsqueda | Agregar `accessibleText` en cada control |
-| H10 | Baja | DialogoNuevaConexion | El diálogo crea su `Scene` sin cargar la hoja de estilos (`App.java`, línea 292), por lo que usa otra fuente que el resto | Cargar `estante.css` también en el diálogo |
+| H10 | Baja | DialogoNuevaConexion | El diálogo crea su `Scene` sin cargar la hoja de estilos (`App.java`, línea 292), por lo que usa otra fuente que el resto | Cargar la hoja de estilos principal (ver H16) también en el diálogo |
 | H11 | Baja | PanelEditorSQL, PanelHistorial | Dos botones "Limpiar" iguales | `accessibleText` distinto: "Limpiar editor" y "Limpiar historial" |
 | H12 | Baja | BarraEstado, PanelEstadisticas, Diálogo | Estilos en línea en el FXML y clases de `estante.css` (`.status-bar`, `.sql-editor`, `.results-table`) que no se usan desde el FXML | Mover los estilos al CSS y usar `styleClass` |
 | H13 | Baja | Varias | Mezcla de idiomas ("Password", "Nullable", "Default") | Unificar en español |
@@ -173,5 +186,5 @@ En `App.java` se puede definir además un tamaño mínimo con `stage.setMinWidth
 
 - La auditoría es estática: no se probó con lectores de pantalla (NVDA, Orca) ni con el teclado sobre la aplicación en ejecución.
 - La búsqueda de `Tooltip`, `accessibleText` y `defaultButton` se hizo en los FXML; los controladores Java podrían agregarlos por código.
-- No se verificó en un monitor real de 1280x720 ni con escalado de pantalla del sistema.
-- Pendiente de prueba manual: salida del `CodeArea` con el teclado (H3), efecto real de Enter y Escape en el diálogo (H6) y tamaño de la ventana en 1280x720 (H7).
+- No se verificó en un monitor real de 1280x720 ni con escalado de pantalla del sistema; por eso las conclusiones de 1280x720 de las secciones 2 y 7 son estimaciones.
+- Pendiente de prueba manual: salida del `CodeArea` con el teclado (H3), efecto real de Enter y Escape en el diálogo (H6) y tamaño de la ventana en 1280x720 (H7) y efecto real de la hoja de estilos inexistente al ejecutar la aplicación (H16).
