@@ -257,10 +257,12 @@ class ConexionDAOPostgreSQLTest {
     void abrirLanzaErrorConexionSiFallaElDriver() throws Exception {
         ConexionDAOPostgreSQL dao = new ConexionDAOPostgreSQL();
 
+        SQLException excepcion = new SQLException("Error de conexión");
+
         try (MockedStatic<DriverManager> driver = mockStatic(DriverManager.class)) {
             driver.when(() -> DriverManager.getConnection(
-                    anyString(), anyString(), anyString()))
-                    .thenThrow(new SQLException("Error de conexión"));
+                anyString(), anyString(), anyString()))
+                .thenThrow(excepcion);
 
             ErrorConexion error = assertThrows(
                     ErrorConexion.class,
