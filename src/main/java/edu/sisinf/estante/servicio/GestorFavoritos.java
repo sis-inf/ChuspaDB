@@ -15,6 +15,8 @@ import org.slf4j.LoggerFactory;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -33,6 +35,10 @@ public class GestorFavoritos {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GestorFavoritos.class);
     private static final String CAMPO_CATEGORIA = "categoria";
+    private static final String CAMPO_NOMBRE = "nombre";
+    private static final String CAMPO_SQL = "sql";
+    private static final String CAMPO_MOTOR = "motor";
+    private static final String CAMPO_FECHA = "fechaCreacion";
 
     private final List<FavoritoQuery> favoritos;
     private final Map<String, String> categorias;
@@ -83,9 +89,11 @@ public class GestorFavoritos {
 
         try {
             guardarEnArchivo();
-        } catch (UncheckedIOException e) {
-            favoritos.remove(favoritos.size() - 1);
+        } catch (RuntimeException e) {
+            // Cualquier fallo (serialización o escritura) revierte el estado en memoria
+            favoritos.remove(favorito);
             categorias.remove(clave);
+            LOGGER.warn("Se revirtió el favorito {} porque falló el guardado", favorito.nombre());
             throw e;
         }
 
@@ -106,7 +114,7 @@ public class GestorFavoritos {
 
         try {
             guardarEnArchivo();
-        } catch (UncheckedIOException e) {
+        } catch (RuntimeException e) {
             favoritos.add(indice, removido);
             if (categoriaAnterior != null) {
                 categorias.put(clave, categoriaAnterior);
@@ -191,8 +199,8 @@ public class GestorFavoritos {
 
             FavoritoQuery favorito;
             try {
-                favorito = mapper.treeToValue(favoritoJson, FavoritoQuery.class);
-            } catch (IOException | IllegalArgumentException e) {
+                favorito = desdeJson(favoritoJson);
+            } catch (IllegalArgumentException | DateTimeParseException e) {
                 throw new IllegalStateException(
                         "El elemento " + posicion + " del archivo de favoritos es inválido", e);
             }
@@ -224,7 +232,7 @@ public class GestorFavoritos {
             ArrayNode datos = mapper.createArrayNode();
 
             for (FavoritoQuery favorito : favoritos) {
-                ObjectNode nodo = mapper.valueToTree(favorito);
+                ObjectNode nodo = aJson(favorito);
                 nodo.put(CAMPO_CATEGORIA,
                         categorias.getOrDefault(clave(favorito.nombre()), ""));
                 datos.add(nodo);
@@ -239,6 +247,48 @@ public class GestorFavoritos {
             throw new UncheckedIOException(
                     "Error al guardar las consultas favoritas en JSON", e);
         }
+    }
+
+    /**
+     * Convierte un favorito a JSON. La fecha se guarda como texto ISO-8601
+     * (por ejemplo 2026-12-03T09:15:30) para no depender del módulo
+     * jackson-datatype-jsr310, que no está en el proyecto.
+     */
+    private ObjectNode aJson(FavoritoQuery favorito) {
+        ObjectNode nodo = mapper.createObjectNode();
+        nodo.put(CAMPO_NOMBRE, favorito.nombre());
+        nodo.put(CAMPO_SQL, favorito.sql());
+        nodo.put(CAMPO_MOTOR, favorito.motor());
+        nodo.put(CAMPO_FECHA, favorito.fechaCreacion().toString());
+        return nodo;
+    }
+
+    /** Reconstruye un favorito desde JSON; la fecha se lee en ISO-8601. */
+    private static FavoritoQuery desdeJson(ObjectNode nodo) {
+        JsonNode fechaNodo = nodo.get(CAMPO_FECHA);
+        LocalDateTime fecha = null;
+        if (fechaNodo != null && !fechaNodo.isNull()) {
+            if (!fechaNodo.isTextual()) {
+                throw new IllegalArgumentException("La fecha debe ser texto ISO-8601");
+            }
+            fecha = LocalDateTime.parse(fechaNodo.asText());
+        }
+        return new FavoritoQuery(
+                textoODefecto(nodo, CAMPO_NOMBRE),
+                textoODefecto(nodo, CAMPO_SQL),
+                textoODefecto(nodo, CAMPO_MOTOR),
+                fecha);
+    }
+
+    private static String textoODefecto(ObjectNode nodo, String campo) {
+        JsonNode valor = nodo.get(campo);
+        if (valor == null || valor.isNull()) {
+            return null;
+        }
+        if (!valor.isTextual()) {
+            throw new IllegalArgumentException("El campo " + campo + " debe ser texto");
+        }
+        return valor.asText();
     }
 
     private boolean contiene(String clave) {
