@@ -3,8 +3,8 @@
 -- =============================================================================
 --
 -- Contenido: Sección 1 (SQLite), Sección 2 (MySQL 8) y Sección 3 (PostgreSQL 16).
--- Cada sección cubre: plan de ejecución, tamaño de tablas e índices, índices,
--- llaves foráneas, y sesiones o integridad según el motor.
+-- Cada sección cubre: indicadores del plan de ejecución, tamaño de tablas e
+-- índices, índices, llaves foráneas, y sesiones o integridad según el motor.
 --
 -- Solo lectura
 --   Ninguna consulta modifica datos ni esquema. Se excluyen a propósito
@@ -23,8 +23,11 @@
 -- Compatibilidad con el editor de ChuspaDB
 --   El editor muestra filas solo si la sentencia empieza por SELECT (después de
 --   comentarios --). EXPLAIN, PRAGMA y SHOW se ejecutan con executeUpdate y no
---   devuelven filas. Por eso las consultas marcadas [CLIENTE NATIVO] conviene
---   ejecutarlas en sqlite3, mysql o psql; el resto empieza por SELECT.
+--   devuelven filas. Por eso todas las consultas activas de este catálogo
+--   empiezan por SELECT. El plan de ejecución se cubre con consultas SELECT
+--   sobre el catálogo del motor (uso de índices, selectividad, tipo de
+--   escaneo). La sentencia EXPLAIN equivalente aparece solo como comentario de
+--   referencia para quien use sqlite3, mysql o psql.
 --   Evita comentarios de bloque al inicio de una consulta: el editor no los
 --   reconoce al clasificar la sentencia.
 -- =============================================================================
@@ -35,15 +38,20 @@
 -- Probado con SQLite 3.45. Las funciones pragma_*() devuelven filas desde un SELECT.
 -- =============================================================================
 
--- S1. Plan de ejecución de una consulta  [CLIENTE NATIVO]
--- Qué mide: cómo recorrerá SQLite las tablas (SCAN = recorrido completo,
---           SEARCH = uso de índice).
--- Cómo leerlo: un SCAN sobre una tabla grande sugiere que falta un índice.
-EXPLAIN QUERY PLAN
-SELECT e.apellidos, c.nombre
-FROM estudiantes AS e
-JOIN carreras AS c ON c.id = e.carrera_id
-WHERE e.apellidos = 'Apellido1';
+-- S1. Columnas indexadas por tabla (apoyo al plan de ejecución)
+-- Qué mide: qué columnas de cada tabla tienen índice y en qué posición.
+-- Cómo leerlo: un filtro o JOIN sobre una columna que no aparece aquí se
+--              resolverá con SCAN (recorrido completo) en lugar de SEARCH.
+-- Referencia en cliente nativo sqlite3: EXPLAIN QUERY PLAN seguido de la consulta
+SELECT m.name AS tabla,
+       il.name AS indice,
+       ii.seqno AS posicion,
+       ii.name AS columna
+FROM sqlite_master AS m
+JOIN pragma_index_list(m.name) AS il
+JOIN pragma_index_info(il.name) AS ii
+WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite_%'
+ORDER BY m.name, il.name, ii.seqno;
 
 -- S2. Tamaño total de la base de datos
 -- Qué mide: páginas, tamaño de página, bytes totales y páginas libres.
@@ -112,15 +120,24 @@ SELECT * FROM pragma_foreign_key_check;
 -- Pensadas para MySQL 8. Usan la base de datos activa de la conexión.
 -- =============================================================================
 
--- M1. Plan de ejecución de una consulta  [CLIENTE NATIVO]
--- Qué mide: tipo de acceso (type), índice elegido (key) y filas estimadas (rows).
--- Cómo leerlo: type = ALL es un recorrido completo; ref o range usan índice.
--- No uses EXPLAIN ANALYZE: ejecuta la consulta de verdad.
-EXPLAIN
-SELECT e.apellidos, c.nombre
-FROM estudiantes AS e
-JOIN carreras AS c ON c.id = e.carrera_id
-WHERE e.apellidos = 'Apellido1';
+-- M1. Selectividad de índices (apoyo al plan de ejecución)
+-- Qué mide: cardinalidad del primer campo de cada índice frente a las filas
+--           estimadas de la tabla.
+-- Cómo leerlo: selectividad cercana a 1 indica un índice muy útil para el
+--              optimizador. Cercana a 0, el optimizador tiende a ignorarlo.
+-- Referencia en cliente nativo mysql: EXPLAIN seguido de la consulta
+SELECT s.table_name AS tabla,
+       s.index_name AS indice,
+       s.column_name AS columna,
+       s.cardinality,
+       t.table_rows AS filas_estimadas,
+       ROUND(s.cardinality / NULLIF(t.table_rows, 0), 4) AS selectividad
+FROM information_schema.statistics AS s
+JOIN information_schema.tables AS t
+  ON t.table_schema = s.table_schema
+ AND t.table_name = s.table_name
+WHERE s.table_schema = DATABASE() AND s.seq_in_index = 1
+ORDER BY selectividad;
 
 -- M2. Tamaño de tablas e índices
 -- Qué mide: filas estimadas y espacio de datos e índices en MB.
@@ -213,15 +230,21 @@ SELECT @@version AS version,
 -- Pensadas para PostgreSQL 16. Los ejemplos usan el esquema academico.
 -- =============================================================================
 
--- P1. Plan de ejecución de una consulta  [CLIENTE NATIVO]
--- Qué mide: operaciones elegidas (Seq Scan, Index Scan) y costo estimado.
--- Cómo leerlo: Seq Scan sobre una tabla grande sugiere que falta un índice.
--- No uses EXPLAIN ANALYZE: ejecuta la consulta de verdad.
-EXPLAIN
-SELECT e.apellidos, c.nombre
-FROM academico.estudiantes AS e
-JOIN academico.carreras AS c ON c.id = e.carrera_id
-WHERE e.apellidos = 'Apellido1';
+-- P1. Escaneos secuenciales frente a escaneos por índice (apoyo al plan)
+-- Qué mide: cuántas veces se recorrió cada tabla completa (seq_scan) frente
+--           a cuántas se usó un índice (idx_scan).
+-- Cómo leerlo: mucho seq_scan sobre una tabla grande sugiere que falta un
+--              índice. pct_uso_indice bajo refuerza esa sospecha.
+-- Referencia en cliente nativo psql: EXPLAIN seguido de la consulta
+SELECT relname AS tabla,
+       seq_scan,
+       seq_tup_read,
+       idx_scan,
+       ROUND(100.0 * idx_scan / NULLIF(seq_scan + idx_scan, 0), 1) AS pct_uso_indice,
+       n_live_tup AS filas_vivas
+FROM pg_stat_user_tables
+WHERE schemaname = 'academico'
+ORDER BY seq_scan DESC;
 
 -- P2. Tamaño de tablas e índices
 -- Qué mide: filas estimadas y espacio de datos, índices y total.
