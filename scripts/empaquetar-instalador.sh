@@ -20,9 +20,9 @@ Opciones:
                nativo de la plataforma.
   --help, -h   Muestra esta ayuda.
 Variables opcionales:
-  APP_NAME     Nombre de la aplicación   (por defecto: ChuspaDB)
-  APP_VERSION  Versión numérica          (por defecto: 1.0.0)
-  MAIN_CLASS   Clase principal           (por defecto: se lee del .jar)
+  APP_NAME     Nombre de la aplicación (por defecto: ChuspaDB)
+  APP_VERSION  Versión numérica (por defecto: 1.0.0)
+  MAIN_CLASS   Clase principal (por defecto: se lee del .jar)
 Requiere: JDK 17+ (jpackage) y Maven (mvn). La salida queda en dist/.
 Ejemplos:
   ./scripts/empaquetar-instalador.sh --portable
@@ -59,9 +59,12 @@ cd "$ROOT_DIR"
 echo "==> Compilando con Maven..."
 mvn -B -q clean package -DskipTests
 
-MAIN_JAR_PATH="$(find target -maxdepth 1 -name '*.jar' ! -name 'original-*' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | sort | head -n 1)"
-[ -n "$MAIN_JAR_PATH" ] || error "No se generó ningún .jar en target/."
+# El jar ejecutable es el generado por maven-shade-plugin (*-shaded.jar):
+# el jar sin sufijo no trae las dependencias ni Main-Class.
+MAIN_JAR_PATH="$(find target -maxdepth 1 -type f -name '*-shaded.jar' | sort | head -n 1)"
+[ -n "$MAIN_JAR_PATH" ] || error "No se encontró target/*-shaded.jar. Revisa que maven-shade-plugin se ejecute en 'mvn package'."
 MAIN_JAR="$(basename "$MAIN_JAR_PATH")"
+echo "==> Jar a empaquetar: $MAIN_JAR"
 
 if [ -z "$MAIN_CLASS" ]; then
   MAIN_CLASS="$(unzip -p "$MAIN_JAR_PATH" META-INF/MANIFEST.MF 2>/dev/null | tr -d '\r' | sed -n 's/^Main-Class: *//p' | head -n 1 || true)"
@@ -72,7 +75,6 @@ fi
 INPUT_DIR="$(mktemp -d)"
 trap 'rm -rf "$INPUT_DIR"' EXIT
 cp "$MAIN_JAR_PATH" "$INPUT_DIR/"
-if [ -d target/lib ]; then cp -r target/lib "$INPUT_DIR/"; fi
 
 mkdir -p "$DIST_DIR"
 ARGS=(--name "$APP_NAME" --app-version "$APP_VERSION" --input "$INPUT_DIR"
@@ -85,11 +87,25 @@ fi
 echo "==> Ejecutando jpackage..."
 jpackage "${ARGS[@]}"
 
-# --- portable.flag ---
+# --- Verificación y portable.flag ---
 if [ "$PORTABLE" = true ]; then
   APP_DIR="$DIST_DIR/$APP_NAME"
   [ -d "$APP_DIR" ] || error "No se encontró la imagen generada en $APP_DIR."
-  if [ -d "$APP_DIR/bin" ]; then FLAG_DIR="$APP_DIR/bin"; else FLAG_DIR="$APP_DIR"; fi
+
+  EXE=""
+  if [ -f "$APP_DIR/bin/$APP_NAME" ]; then
+    EXE="$APP_DIR/bin/$APP_NAME"
+  elif [ -f "$APP_DIR/$APP_NAME.exe" ]; then
+    EXE="$APP_DIR/$APP_NAME.exe"
+  fi
+  [ -n "$EXE" ] || error "La imagen no contiene el ejecutable de $APP_NAME en $APP_DIR."
+  if [ "${EXE##*.}" != "exe" ] && [ ! -x "$EXE" ]; then
+    error "El ejecutable $EXE no tiene permiso de ejecución."
+  fi
+  [ -n "$(find "$APP_DIR" -name "$MAIN_JAR" -print -quit)" ] \
+    || error "La imagen no incluye $MAIN_JAR."
+
+  FLAG_DIR="$(dirname "$EXE")"
   : > "$FLAG_DIR/portable.flag"
   echo "==> portable.flag creado en: $FLAG_DIR"
 fi
