@@ -1,6 +1,7 @@
 package edu.sisinf.chuspadb.modelo;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -37,6 +38,10 @@ public record FavoritoQuery(
         }
     }
 
+    private String motorNormalizado() {
+        return motor.toLowerCase(Locale.ROOT);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -47,12 +52,12 @@ public record FavoritoQuery(
         }
         return nombre.equals(otro.nombre)
             && sql.equals(otro.sql)
-            && motor.equalsIgnoreCase(otro.motor);
+            && motorNormalizado().equals(otro.motorNormalizado());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(nombre, sql, motor.toLowerCase());
+        return Objects.hash(nombre, sql, motorNormalizado());
     }
 
     @Override
