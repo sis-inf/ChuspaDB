@@ -4,18 +4,41 @@ on:
   push:
     branches: [dev]
   pull_request:
-    branches: [main]
+    branches: [dev, main]
 
+# Permisos mínimos por defecto; cada job amplía solo lo que necesita.
 permissions:
-  security-events: write
-  actions: read
   contents: read
 
+env:
+  # JavaFX 27 exige como mínimo JDK 25 (JDK-8376601): se usa el mismo JDK en los
+  # jobs que compilan el proyecto (CodeQL y SpotBugs).
+  JAVA_VERSION: "25"
+  # Versión del plugin de SpotBugs. Se invoca con coordenadas completas para
+  # no tener que modificar pom.xml.
+  SPOTBUGS_PLUGIN_VERSION: "4.9.8.3"
+  # Modo informativo por defecto (el resumen se publica pero el job no falla).
+  # Cambiar a "true" / "1" cuando se corrijan los hallazgos existentes.
+  FAIL_ON_SPOTBUGS_HIGH: "false"
+  TRIVY_EXIT_CODE: "0"
+
 jobs:
-  security:
+  codeql:
+    name: CodeQL
     runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@v4
+
+      - name: Configurar JDK ${{ env.JAVA_VERSION }} (requerido por JavaFX 27)
+        uses: actions/setup-java@v6
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+          cache: maven
 
       - name: Inicializar CodeQL
         uses: github/codeql-action/init@v4
@@ -27,3 +50,154 @@ jobs:
 
       - name: Análisis de CodeQL
         uses: github/codeql-action/analyze@v4
+
+  dependency-scan:
+    name: Escaneo de dependencias Maven (Trivy)
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      # Acción fijada por SHA completo (v0.36.0): los tags anteriores a 0.35.0
+      # de trivy-action fueron comprometidos en marzo de 2026.
+      - name: Trivy sobre pom.xml (SARIF)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: pom.xml
+          scanners: vuln
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+          format: sarif
+          output: trivy-pom.sarif
+          exit-code: "0"
+
+      - name: Subir resultados SARIF a Code Scanning
+        if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-pom.sarif
+          category: trivy-maven
+
+      - name: Trivy sobre pom.xml (tabla)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: pom.xml
+          scanners: vuln
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+          format: table
+          output: trivy-pom.txt
+          exit-code: ${{ env.TRIVY_EXIT_CODE }}
+
+      - name: Publicar resumen de Trivy
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Trivy: vulnerabilidades en dependencias Maven (pom.xml)"
+            echo
+            echo "Severidad: CRITICAL, HIGH (solo con corrección disponible)."
+            echo
+            if [ -s trivy-pom.txt ]; then
+              echo '```'
+              cat trivy-pom.txt
+              echo '```'
+            else
+              echo "No se generó reporte."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  spotbugs:
+    name: Análisis estático (SpotBugs)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar JDK ${{ env.JAVA_VERSION }} (requerido por JavaFX 27)
+        uses: actions/setup-java@v6
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+          cache: maven
+
+      # SpotBugs analiza los .class: el proyecto se compila antes, en un paso
+      # propio, para que un error de compilación se vea aquí y no dentro de SpotBugs.
+      - name: Compilar proyecto
+        run: mvn -B --no-transfer-progress -DskipTests compile
+
+      - name: Ejecutar SpotBugs
+        run: >
+          mvn -B --no-transfer-progress
+          com.github.spotbugs:spotbugs-maven-plugin:${SPOTBUGS_PLUGIN_VERSION}:spotbugs
+          -Dspotbugs.xmlOutput=true
+          -Dspotbugs.failOnError=false
+
+      - name: Verificar que se generó el reporte de SpotBugs
+        run: |
+          if [ ! -s target/spotbugsXml.xml ]; then
+            echo "::error::SpotBugs no generó target/spotbugsXml.xml"
+            exit 1
+          fi
+          ls -l target/spotbugsXml.xml
+
+      - name: Publicar resumen de SpotBugs
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          import xml.etree.ElementTree as ET
+
+          ruta = "target/spotbugsXml.xml"
+          resumen = os.environ["GITHUB_STEP_SUMMARY"]
+          falla_alta = os.environ.get("FAIL_ON_SPOTBUGS_HIGH") == "true"
+          nombres = {1: "Alta", 2: "Media", 3: "Baja"}
+
+          with open(resumen, "a", encoding="utf-8") as out:
+              out.write("## SpotBugs: análisis estático Java\n\n")
+              if not os.path.exists(ruta):
+                  out.write("No se generó `spotbugsXml.xml` (revisar el paso anterior).\n")
+                  sys.exit(0)
+
+              bugs = ET.parse(ruta).getroot().findall("BugInstance")
+              por_prioridad = {1: 0, 2: 0, 3: 0}
+              for b in bugs:
+                  p = int(b.get("priority", "3"))
+                  por_prioridad[p if p in por_prioridad else 3] += 1
+
+              out.write(f"Hallazgos totales: **{len(bugs)}**\n\n")
+              out.write("| Prioridad | Cantidad |\n|---|---|\n")
+              for p in (1, 2, 3):
+                  out.write(f"| {nombres[p]} | {por_prioridad[p]} |\n")
+
+              if bugs:
+                  out.write("\n### Primeros hallazgos (por prioridad)\n\n")
+                  out.write("| Prioridad | Tipo | Ubicación |\n|---|---|---|\n")
+                  ordenados = sorted(bugs, key=lambda b: int(b.get("priority", "3")))
+                  for b in ordenados[:25]:
+                      linea = b.find("SourceLine")
+                      ubic = "-"
+                      if linea is not None:
+                          ubic = f'{linea.get("sourcepath", "?")}:{linea.get("start", "?")}'
+                      tipo = b.get("type", "?")
+                      p = int(b.get("priority", "3"))
+                      out.write(f"| {nombres.get(p, 'Baja')} | `{tipo}` | `{ubic}` |\n")
+
+          if falla_alta and por_prioridad[1] > 0:
+              print(f"SpotBugs: {por_prioridad[1]} hallazgo(s) de prioridad alta")
+              sys.exit(1)
+          PY
+
+      - name: Subir reporte de SpotBugs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: spotbugs-report
+          path: target/spotbugsXml.xml
+          if-no-files-found: warn
