@@ -6,7 +6,11 @@ import edu.sisinf.chuspadb.core.ErrorPersistencia;
 import edu.sisinf.chuspadb.modelo.Conexion;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -36,8 +40,11 @@ public class RepositorioConexionesJSON
         if (!archivo.exists()) {
             return new ArrayList<>();
         }
-        try {
-            Conexion[] conexiones = objectMapper.readValue(archivo, Conexion[].class);
+        try (InputStream inputStream = new FileInputStream(archivo)) {
+            Conexion[] conexiones = objectMapper.readValue(inputStream, Conexion[].class);
+            if (conexiones == null) {
+                return new ArrayList<>();
+            }
             return new ArrayList<>(Arrays.asList(conexiones));
         } catch (IOException e) {
             throw new ErrorPersistencia("Error al leer conexiones", e);
@@ -69,6 +76,7 @@ public class RepositorioConexionesJSON
 
     @Override
     public Conexion guardar(Conexion conexion) throws ErrorPersistencia {
+        Objects.requireNonNull(conexion, "La conexion no puede ser nula");
         if (conexion.getId() == null || conexion.getId().isBlank()) {
             conexion.setId(UUID.randomUUID().toString());
         }
@@ -80,6 +88,7 @@ public class RepositorioConexionesJSON
 
     @Override
     public void actualizar(Conexion conexion) throws ErrorPersistencia {
+        Objects.requireNonNull(conexion, "La conexion no puede ser nula");
         List<Conexion> conexiones = listar();
         boolean encontrada = false;
         for (int i = 0; i < conexiones.size(); i++) {
@@ -108,12 +117,13 @@ public class RepositorioConexionesJSON
     }
 
     private void persistir(List<Conexion> conexiones) {
-        try {
-            File directorioPadre = archivo.getParentFile();
-            if (directorioPadre != null && !directorioPadre.exists()) {
-                directorioPadre.mkdirs();
-            }
-            objectMapper.writeValue(archivo, conexiones);
+        File directorioPadre = archivo.getParentFile();
+        if (directorioPadre != null && !directorioPadre.exists() && !directorioPadre.mkdirs()) {
+            throw new ErrorPersistencia(
+                    "No se pudo crear el directorio padre para el archivo JSON: " + directorioPadre.getAbsolutePath());
+        }
+        try (OutputStream outputStream = new FileOutputStream(archivo)) {
+            objectMapper.writeValue(outputStream, conexiones);
         } catch (IOException e) {
             throw new ErrorPersistencia("Error al guardar conexiones", e);
         }
