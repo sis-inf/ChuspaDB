@@ -8,10 +8,12 @@ on:
 
 # Permisos mínimos por defecto; cada job amplía solo lo que necesita.
 permissions:
-  
   contents: read
 
 env:
+  # JavaFX 27 exige como mínimo JDK 25 (JDK-8376601): se usa el mismo JDK en los
+  # jobs que compilan el proyecto (CodeQL y SpotBugs).
+  JAVA_VERSION: "25"
   # Versión del plugin de SpotBugs. Se invoca con coordenadas completas para
   # no tener que modificar pom.xml.
   SPOTBUGS_PLUGIN_VERSION: "4.9.8.3"
@@ -30,6 +32,13 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+
+      - name: Configurar JDK ${{ env.JAVA_VERSION }} (requerido por JavaFX 27)
+        uses: actions/setup-java@v6
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+          cache: maven
 
       - name: Inicializar CodeQL
         uses: github/codeql-action/init@v4
@@ -110,12 +119,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Configurar Java JDK 17
+      - name: Configurar JDK ${{ env.JAVA_VERSION }} (requerido por JavaFX 27)
         uses: actions/setup-java@v6
         with:
-          java-version: 17
+          java-version: ${{ env.JAVA_VERSION }}
           distribution: temurin
           cache: maven
+
+      # SpotBugs analiza los .class: el proyecto se compila antes, en un paso
+      # propio, para que un error de compilación se vea aquí y no dentro de SpotBugs.
+      - name: Compilar proyecto
+        run: mvn -B --no-transfer-progress -DskipTests compile
 
       - name: Ejecutar SpotBugs
         run: >
@@ -123,6 +137,14 @@ jobs:
           com.github.spotbugs:spotbugs-maven-plugin:${SPOTBUGS_PLUGIN_VERSION}:spotbugs
           -Dspotbugs.xmlOutput=true
           -Dspotbugs.failOnError=false
+
+      - name: Verificar que se generó el reporte de SpotBugs
+        run: |
+          if [ ! -s target/spotbugsXml.xml ]; then
+            echo "::error::SpotBugs no generó target/spotbugsXml.xml"
+            exit 1
+          fi
+          ls -l target/spotbugsXml.xml
 
       - name: Publicar resumen de SpotBugs
         if: always()
@@ -178,4 +200,4 @@ jobs:
         with:
           name: spotbugs-report
           path: target/spotbugsXml.xml
-          if-no-files-found: ignore
+          if-no-files-found: warn
