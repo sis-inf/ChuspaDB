@@ -37,7 +37,7 @@ public class RepositorioConexionesJSON
 
     @Override
     public List<Conexion> listar() {
-        if (!archivo.exists() || archivo.length() == 0) {
+        if (!archivo.exists()) {
             return new ArrayList<>();
         }
         try (InputStream inputStream = new FileInputStream(archivo)) {
@@ -47,7 +47,7 @@ public class RepositorioConexionesJSON
             }
             return new ArrayList<>(Arrays.asList(conexiones));
         } catch (IOException e) {
-            throw new ErrorPersistencia("Error al leer conexiones del archivo: " + archivo.getAbsolutePath(), e);
+            throw new ErrorPersistencia("Error al leer conexiones", e);
         }
     }
 
@@ -76,9 +76,7 @@ public class RepositorioConexionesJSON
 
     @Override
     public Conexion guardar(Conexion conexion) throws ErrorPersistencia {
-        if (conexion == null) {
-            throw new ErrorPersistencia("No se puede guardar una conexión nula");
-        }
+        Objects.requireNonNull(conexion, "La conexion no puede ser nula");
         if (conexion.getId() == null || conexion.getId().isBlank()) {
             conexion.setId(UUID.randomUUID().toString());
         }
@@ -90,9 +88,7 @@ public class RepositorioConexionesJSON
 
     @Override
     public void actualizar(Conexion conexion) throws ErrorPersistencia {
-        if (conexion == null) {
-            throw new ErrorPersistencia("No se puede actualizar una conexión nula");
-        }
+        Objects.requireNonNull(conexion, "La conexion no puede ser nula");
         List<Conexion> conexiones = listar();
         boolean encontrada = false;
         for (int i = 0; i < conexiones.size(); i++) {
