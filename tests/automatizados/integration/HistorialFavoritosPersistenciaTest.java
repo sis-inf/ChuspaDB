@@ -172,8 +172,11 @@ class HistorialFavoritosPersistenciaTest {
   }
 
   private static Conexion crearConexion(String nombre) {
-    Conexion conexion = new Conexion(nombre, "localhost", 5432, "pruebas", "usuario", "clave");
+    Conexion conexion = new Conexion(nombre, "localhost", 3306, "pruebas", "usuario", "clave");
+    // setTipoMotor() reasigna el puerto (3306 para MySQL, null para el resto):
+    // se llama primero y el puerto se fija después.
     conexion.setTipoMotor(TipoMotor.POSTGRESQL);
+    conexion.setPuerto(5432);
     conexion.setEtiquetas(List.of("local"));
     return conexion;
   }
