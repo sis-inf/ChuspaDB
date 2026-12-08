@@ -10,6 +10,7 @@ import edu.sisinf.chuspadb.config.ConfiguracionApp;
 import edu.sisinf.chuspadb.core.ErrorPersistencia;
 import edu.sisinf.chuspadb.dao.RepositorioConexionesJSON;
 import edu.sisinf.chuspadb.modelo.Conexion;
+import edu.sisinf.chuspadb.modelo.EntradaHistorial;
 import edu.sisinf.chuspadb.modelo.FavoritoQuery;
 import edu.sisinf.chuspadb.modelo.TipoMotor;
 import edu.sisinf.chuspadb.servicio.GestorFavoritos;
@@ -22,13 +23,15 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.slf4j.LoggerFactory;
 
 /**
- * Prueba de integración: persistencia en disco de conexiones y favoritos, y comportamiento del
- * historial y de {@link ConfiguracionApp}. Todo se ejecuta en un {@code @TempDir}; {@code
+ * Prueba de integración: persistencia en disco de conexiones, historial y favoritos, y resolución
+ * de rutas de {@link ConfiguracionApp}. Todo se ejecuta en un {@code @TempDir}; {@code
  * user.home} se redirige a ese directorio y se restaura al terminar.
  */
 class HistorialFavoritosPersistenciaTest {
@@ -36,6 +39,16 @@ class HistorialFavoritosPersistenciaTest {
   @TempDir Path directorio;
 
   private String userHomeOriginal;
+
+  /**
+   * Logback resuelve {@code ${user.home}} al inicializarse y deja abierto {@code
+   * ~/.ChuspaDB/logs/chuspadb.log}. Se inicializa aquí, antes de redirigir {@code user.home}, para
+   * que no abra un archivo dentro del {@code @TempDir} (en Windows impide borrarlo).
+   */
+  @BeforeAll
+  static void inicializarLogging() {
+    LoggerFactory.getILoggerFactory();
+  }
 
   @BeforeEach
   void redirigirHome() {
@@ -85,8 +98,8 @@ class HistorialFavoritosPersistenciaTest {
     Conexion recuperada = segundo.buscarPorId(guardada.getId()).orElseThrow();
     assertEquals("Produccion", recuperada.getNombre());
     assertEquals("localhost", recuperada.getHost());
-    assertEquals(5432, recuperada.getPuerto());
-    assertEquals(TipoMotor.POSTGRESQL, recuperada.getTipoMotor());
+    assertEquals(3306, recuperada.getPuerto());
+    assertEquals(TipoMotor.MYSQL, recuperada.getTipoMotor());
     assertEquals(List.of("local"), recuperada.getEtiquetas());
   }
 
@@ -150,33 +163,46 @@ class HistorialFavoritosPersistenciaTest {
 
   // ---------- Historial ----------
 
-  /**
-   * {@link HistorialQuerys} solo guarda en memoria (hasta 50 entradas); no escribe en disco. Este
-   * test fija ese comportamiento: las entradas viven en la instancia y una nueva instancia empieza
-   * vacía. Si en el futuro se añade persistencia, este test debe actualizarse.
-   */
   @Test
-  void historialConservaEntradasEnMemoriaPeroNoEscribeEnDisco() throws IOException {
-    HistorialQuerys historial = new HistorialQuerys();
-    historial.agregar("SELECT 1", "pruebas", 12);
-    historial.agregar("SELECT x", "pruebas", 5, false);
+  void historialSeConservaAlCrearUnaNuevaInstancia() {
+    HistorialQuerys primero = new HistorialQuerys();
+    primero.agregar("SELECT 1", "pruebas", 12);
+    primero.agregar("SELECT x", "pruebas", 5, false);
 
-    assertEquals(2, historial.obtenerTodos().size());
-    assertEquals(1, historial.obtenerSoloExitosas().size());
-    assertEquals("SELECT x", historial.obtenerUltimo().query());
+    HistorialQuerys segundo = new HistorialQuerys();
+    List<EntradaHistorial> recargadas = segundo.obtenerTodos();
+
+    assertTrue(Files.exists(ConfiguracionApp.directorioHome().resolve("historial.json")));
+    assertEquals(primero.obtenerTodos(), recargadas);
+    assertEquals(2, recargadas.size());
+    assertEquals("SELECT 1", recargadas.get(0).query());
+    assertEquals("pruebas", recargadas.get(0).baseDatos());
+    assertEquals(12, recargadas.get(0).duracionMs());
+    assertTrue(recargadas.get(0).exitosa());
+    assertEquals("SELECT x", segundo.obtenerUltimo().query());
+    assertFalse(segundo.obtenerUltimo().exitosa());
+  }
+
+  @Test
+  void historialConArchivoInexistenteIniciaVacio() {
+    assertFalse(Files.exists(directorio.resolve(".chuspadb").resolve("historial.json")));
 
     assertTrue(new HistorialQuerys().obtenerTodos().isEmpty());
-    try (var archivos = Files.walk(directorio)) {
-      assertTrue(archivos.noneMatch(p -> p.getFileName().toString().contains("historial")));
-    }
+  }
+
+  @Test
+  void historialConJsonInvalidoLanzaErrorPersistencia() throws IOException {
+    ConfiguracionApp.asegurarDirectorioHome();
+    Path archivo = ConfiguracionApp.directorioHome().resolve("historial.json");
+    Files.writeString(archivo, "[{ json roto", StandardCharsets.UTF_8);
+
+    assertThrows(ErrorPersistencia.class, HistorialQuerys::new);
+    assertEquals("[{ json roto", Files.readString(archivo, StandardCharsets.UTF_8));
   }
 
   private static Conexion crearConexion(String nombre) {
     Conexion conexion = new Conexion(nombre, "localhost", 3306, "pruebas", "usuario", "clave");
-    // setTipoMotor() reasigna el puerto (3306 para MySQL, null para el resto):
-    // se llama primero y el puerto se fija después.
-    conexion.setTipoMotor(TipoMotor.POSTGRESQL);
-    conexion.setPuerto(5432);
+    conexion.setTipoMotor(TipoMotor.MYSQL);
     conexion.setEtiquetas(List.of("local"));
     return conexion;
   }
