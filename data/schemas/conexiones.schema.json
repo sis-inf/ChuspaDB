@@ -1,0 +1,135 @@
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Esquema de conexiones de ChuspaDB",
+  "description": "Valida las conexiones almacenadas en .ChuspaDB/conexiones.json.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Identificador único de la conexión."
+      },
+      "nombre": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Nombre asignado a la conexión."
+      },
+      "host": {
+        "type": "string",
+        "description": "Servidor de la base de datos."
+      },
+      "puerto": {
+        "type": ["integer", "null"],
+        "minimum": 1,
+        "maximum": 65535,
+        "description": "Puerto de conexión TCP."
+      },
+      "basedatos": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Nombre de la base de datos o ruta del archivo SQLite."
+      },
+      "usuario": {
+        "type": "string",
+        "description": "Usuario de acceso a la base de datos."
+      },
+      "password": {
+        "type": "string",
+        "description": "Contraseña de acceso."
+      },
+      "tipoMotor": {
+        "type": "string",
+        "enum": [
+          "SQLITE",
+          "MYSQL",
+          "POSTGRESQL"
+        ],
+        "description": "Motor de base de datos utilizado."
+      },
+      "usarSSL": {
+        "type": "boolean",
+        "default": false,
+        "description": "Indica si se utiliza SSL/TLS."
+      },
+      "etiquetas": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "default": [],
+        "description": "Etiquetas para clasificar las conexiones."
+      }
+    },
+    "required": [
+      "id",
+      "nombre",
+      "basedatos",
+      "tipoMotor"
+    ],
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "tipoMotor": {
+              "const": "MYSQL"
+            }
+          },
+          "required": ["tipoMotor"]
+        },
+        "then": {
+          "required": [
+            "host",
+            "usuario",
+            "password"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "tipoMotor": {
+              "const": "POSTGRESQL"
+            }
+          },
+          "required": ["tipoMotor"]
+        },
+        "then": {
+          "required": [
+            "host",
+            "usuario",
+            "password"
+          ]
+        }
+      }
+    ]
+  },
+  "examples": [
+    [
+      {
+        "id": "sqlite-001",
+        "nombre": "Base de datos local",
+        "basedatos": "C:/ChuspaDB/ejemplo.db",
+        "tipoMotor": "SQLITE",
+        "usarSSL": false,
+        "etiquetas": ["local", "desarrollo"]
+      }
+    ],
+    [
+      {
+        "id": "postgres-001",
+        "nombre": "Servidor PostgreSQL",
+        "host": "localhost",
+        "puerto": 5432,
+        "basedatos": "chuspadb",
+        "usuario": "admin",
+        "password": "clave_ejemplo",
+        "tipoMotor": "POSTGRESQL",
+        "usarSSL": false,
+        "etiquetas": ["servidor", "desarrollo"]
+      }
+    ]
+  ]
+}
