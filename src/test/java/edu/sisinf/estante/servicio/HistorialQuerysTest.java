@@ -1,61 +1,116 @@
 package edu.sisinf.chuspadb.servicio;
 
+import edu.sisinf.chuspadb.config.ConfiguracionApp;
+import edu.sisinf.chuspadb.core.ErrorPersistencia;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Pruebas unitarias para la clase HistorialQuerys.
- *
- * Verifica el comportamiento del límite de capacidad,
- * la recuperación del último elemento, el vaciado del historial
- * y el comportamiento con historial vacío.
- */
 class HistorialQuerysTest {
 
+    @TempDir
+    Path directorio;
+
+    private String homeOriginal;
     private HistorialQuerys historial;
 
     @BeforeEach
-    void setUp() {
+    void preparar() {
+        homeOriginal = System.getProperty("user.home");
+        System.setProperty("user.home", directorio.toString());
         historial = new HistorialQuerys();
     }
 
+    @AfterEach
+    void restaurarHome() {
+        if (homeOriginal == null) {
+            System.clearProperty("user.home");
+        } else {
+            System.setProperty("user.home", homeOriginal);
+        }
+    }
+
     @Test
-    @DisplayName("Después de 51 entradas el historial contiene exactamente 50")
-    void despuesDe51EntradasContiene50() {
+    void archivoInexistenteIniciaVacio() {
+        assertTrue(historial.obtenerTodos().isEmpty());
+        assertNull(historial.obtenerUltimo());
+        assertFalse(Files.exists(archivoHistorial()));
+    }
+
+    @Test
+    void entradasSeRecarganEnNuevaInstancia() {
+        historial.agregar("SELECT 1", "sqlite", 12);
+        historial.agregar("SELECT * FROM usuarios", "mysql", 5, false);
+
+        HistorialQuerys recargado = new HistorialQuerys();
+
+        assertTrue(Files.isRegularFile(archivoHistorial()));
+        assertEquals(2, recargado.obtenerTodos().size());
+        assertEquals("SELECT 1", recargado.obtenerTodos().get(0).query());
+        assertEquals("SELECT * FROM usuarios", recargado.obtenerUltimo().query());
+        assertFalse(recargado.obtenerUltimo().exitosa());
+        assertEquals(1, recargado.obtenerSoloExitosas().size());
+        assertEquals(1, recargado.obtenerPorBaseDatos("SQLITE").size());
+    }
+
+    @Test
+    void despuesDe51EntradasConservaLas50MasRecientesEnDisco() {
         for (int i = 1; i <= 51; i++) {
-            historial.agregar("SELECT " + i + " FROM tabla", "test", 0L);
+            historial.agregar("SELECT " + i, "test", 0);
         }
 
-        assertEquals(50, historial.obtenerTodos().size());
+        HistorialQuerys recargado = new HistorialQuerys();
+        assertEquals(50, recargado.obtenerTodos().size());
+        assertEquals("SELECT 2", recargado.obtenerTodos().get(0).query());
+        assertEquals("SELECT 51", recargado.obtenerUltimo().query());
     }
 
     @Test
-    @DisplayName("obtenerUltimo retorna la última query agregada")
-    void obtenerUltimoRetornaLaUltimaAgregada() {
-        historial.agregar("SELECT * FROM usuarios", "test", 0L);
-        historial.agregar("SELECT * FROM libros", "test", 0L);
-        historial.agregar("DELETE FROM prestamos WHERE id = 1", "test", 0L);
-
-        assertEquals("DELETE FROM prestamos WHERE id = 1", historial.obtenerUltimo().query());
-    }
-
-    @Test
-    @DisplayName("limpiar vacía el historial por completo")
-    void limpiarVaciaElHistorial() {
-        historial.agregar("SELECT * FROM usuarios", "test", 0L);
-        historial.agregar("INSERT INTO libros VALUES (1, 'titulo')", "test", 0L);
-
+    void limpiarVaciaMemoriaYDisco() throws IOException {
+        historial.agregar("SELECT 1", "test", 0);
         historial.limpiar();
 
         assertTrue(historial.obtenerTodos().isEmpty());
+        assertTrue(new HistorialQuerys().obtenerTodos().isEmpty());
+        assertEquals("[]", Files.readString(archivoHistorial(), StandardCharsets.UTF_8));
     }
 
     @Test
-    @DisplayName("obtenerUltimo con historial vacío retorna null")
-    void obtenerUltimoConHistorialVacioRetornaNull() {
-        assertNull(historial.obtenerUltimo());
+    void jsonInvalidoNoSeSobrescribe() throws IOException {
+        Files.createDirectories(archivoHistorial().getParent());
+        Files.writeString(archivoHistorial(), "[{ json roto", StandardCharsets.UTF_8);
+
+        assertThrows(ErrorPersistencia.class, HistorialQuerys::new);
+        assertEquals("[{ json roto", Files.readString(archivoHistorial(), StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void errorDeEscrituraConservaMemoriaYArchivo() throws IOException {
+        historial.agregar("SELECT 1", "test", 0);
+        String original = Files.readString(archivoHistorial(), StandardCharsets.UTF_8);
+        // Un directorio no vacío en la ruta destino fuerza un error de escritura reproducible.
+        Files.delete(archivoHistorial());
+        Files.createDirectory(archivoHistorial());
+        Files.writeString(archivoHistorial().resolve("sentinel"), original, StandardCharsets.UTF_8);
+
+        assertThrows(ErrorPersistencia.class, () -> historial.agregar("SELECT 2", "test", 0));
+        assertEquals(1, historial.obtenerTodos().size());
+        assertEquals("SELECT 1", historial.obtenerUltimo().query());
+        assertEquals(original, Files.readString(archivoHistorial().resolve("sentinel"), StandardCharsets.UTF_8));
+    }
+
+    private static Path archivoHistorial() {
+        return ConfiguracionApp.directorioHome().resolve("historial.json");
     }
 }

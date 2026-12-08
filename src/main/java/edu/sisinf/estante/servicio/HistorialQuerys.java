@@ -1,7 +1,17 @@
 package edu.sisinf.chuspadb.servicio;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import edu.sisinf.chuspadb.config.ConfiguracionApp;
+import edu.sisinf.chuspadb.core.ErrorPersistencia;
 import edu.sisinf.chuspadb.modelo.EntradaHistorial;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -10,7 +20,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Servicio que mantiene un registro de las últimas 50 queries ejecutadas.
+ * Servicio que conserva en disco las últimas 50 queries ejecutadas.
  *
  * Usa política FIFO: cuando se supera el límite, la entrada más antigua
  * es descartada automáticamente.
@@ -19,8 +29,15 @@ public class HistorialQuerys {
 
     private static final Logger LOGGER = Logger.getLogger(HistorialQuerys.class.getName());
     private static final int LIMITE = 50;
+    private static final String ARCHIVO = "historial.json";
 
     private final Deque<EntradaHistorial> historial = new ArrayDeque<>();
+    private final Path archivo = ConfiguracionApp.resolverArchivoEnHome(ARCHIVO);
+    private final ObjectMapper mapper = new ObjectMapper();
+
+    public HistorialQuerys() {
+        cargar();
+    }
 
     /**
      * Agrega una nueva entrada al historial marcada como exitosa.
@@ -55,8 +72,9 @@ public class HistorialQuerys {
             throw new IllegalArgumentException("La duración en milisegundos no puede ser negativa.");
         }
         
-        if (historial.size() >= LIMITE) {
-            EntradaHistorial descartada = historial.pollFirst();
+        Deque<EntradaHistorial> siguiente = new ArrayDeque<>(historial);
+        if (siguiente.size() >= LIMITE) {
+            EntradaHistorial descartada = siguiente.pollFirst();
             LOGGER.log(Level.FINE, "Límite de historial alcanzado ({0}). Entrada más antigua descartada: {1}",
                     new Object[]{LIMITE, descartada});
         }
@@ -68,7 +86,10 @@ public class HistorialQuerys {
                 duracionMs,
                 exitosa
         );
-        historial.addLast(nuevaEntrada);
+        siguiente.addLast(nuevaEntrada);
+        persistir(siguiente);
+        historial.clear();
+        historial.addAll(siguiente);
         LOGGER.log(Level.FINE, "Query registrada en historial para base de datos ''{0}'' (duración: {1} ms, exitosa: {2})",
                 new Object[]{baseDatos.trim(), duracionMs, exitosa});
     }
@@ -98,8 +119,87 @@ public class HistorialQuerys {
      */
     public void limpiar() {
         int totalPrevio = historial.size();
+        persistir(new ArrayDeque<>());
         historial.clear();
         LOGGER.log(Level.FINE, "Historial de queries limpiado ({0} entradas eliminadas).", totalPrevio);
+    }
+
+    private void cargar() {
+        if (Files.notExists(archivo)) {
+            return;
+        }
+        if (!Files.exists(archivo)) {
+            throw new ErrorPersistencia("No se puede acceder al archivo de historial: " + archivo);
+        }
+        try {
+            JsonNode raiz = mapper.readTree(archivo.toFile());
+            if (raiz == null || !raiz.isArray()) {
+                throw new ErrorPersistencia("El archivo de historial no contiene una lista JSON válida: " + archivo);
+            }
+            for (JsonNode nodo : raiz) {
+                if (!nodo.isObject()
+                        || !entero(nodo, "timestamp")
+                        || !texto(nodo, "query")
+                        || !texto(nodo, "baseDatos")
+                        || !entero(nodo, "duracionMs")
+                        || nodo.get("duracionMs").longValue() < 0
+                        || nodo.get("exitosa") == null
+                        || !nodo.get("exitosa").isBoolean()) {
+                    throw new ErrorPersistencia("El archivo de historial contiene una entrada inválida: " + archivo);
+                }
+                if (historial.size() >= LIMITE) {
+                    historial.pollFirst();
+                }
+                historial.addLast(new EntradaHistorial(
+                        nodo.get("timestamp").longValue(),
+                        nodo.get("query").textValue(),
+                        nodo.get("baseDatos").textValue(),
+                        nodo.get("duracionMs").longValue(),
+                        nodo.get("exitosa").booleanValue()));
+            }
+        } catch (IOException e) {
+            throw new ErrorPersistencia("No se pudo leer el archivo de historial: " + archivo, e);
+        }
+    }
+
+    private static boolean entero(JsonNode nodo, String campo) {
+        JsonNode valor = nodo.get(campo);
+        return valor != null && valor.isIntegralNumber() && valor.canConvertToLong();
+    }
+
+    private static boolean texto(JsonNode nodo, String campo) {
+        JsonNode valor = nodo.get(campo);
+        return valor != null && valor.isTextual() && !valor.textValue().isBlank();
+    }
+
+    private void persistir(Deque<EntradaHistorial> entradas) {
+        Path temporal = null;
+        try {
+            Files.createDirectories(archivo.getParent());
+            temporal = Files.createTempFile(archivo.getParent(), "historial-", ".tmp");
+            ArrayNode datos = mapper.createArrayNode();
+            for (EntradaHistorial entrada : entradas) {
+                ObjectNode nodo = datos.addObject();
+                nodo.put("timestamp", entrada.timestamp());
+                nodo.put("query", entrada.query());
+                nodo.put("baseDatos", entrada.baseDatos());
+                nodo.put("duracionMs", entrada.duracionMs());
+                nodo.put("exitosa", entrada.exitosa());
+            }
+            mapper.writeValue(temporal.toFile(), datos);
+            Files.move(temporal, archivo,
+                    StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw new ErrorPersistencia("No se pudo guardar el archivo de historial: " + archivo, e);
+        } finally {
+            if (temporal != null) {
+                try {
+                    Files.deleteIfExists(temporal);
+                } catch (IOException e) {
+                    LOGGER.log(Level.WARNING, "No se pudo eliminar el archivo temporal del historial: " + temporal, e);
+                }
+            }
+        }
     }
     
     /**
