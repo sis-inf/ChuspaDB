@@ -1,8 +1,8 @@
-\# Evaluación heurística de Nielsen de las vistas FXML de ChuspaDB
+# Evaluación heurística de Nielsen de las vistas FXML de ChuspaDB
 
 
 
-\## 1. Objetivo
+## 1. Objetivo
 
 
 
@@ -18,7 +18,7 @@ Se asigna una severidad de 0 a 4 a cada hallazgo y se proponen recomendaciones c
 
 
 
-\## 2. Alcance y metodología
+## 2. Alcance y metodología
 
 
 
@@ -54,7 +54,7 @@ La evaluación es estática. No se afirma haber realizado pruebas con usuarios n
 
 
 
-\### Escala de severidad
+### Escala de severidad
 
 
 
@@ -74,11 +74,11 @@ La evaluación es estática. No se afirma haber realizado pruebas con usuarios n
 
 
 
-\## 3. Evaluación de las diez heurísticas
+## 3. Evaluación de las diez heurísticas
 
 
 
-\### H1. Visibilidad del estado del sistema
+### H1. Visibilidad del estado del sistema
 
 
 
@@ -88,13 +88,13 @@ La evaluación es estática. No se afirma haber realizado pruebas con usuarios n
 
 \*\*Vistas relacionadas:\*\*
 
-\- `DialogoNuevaConexion.fxml`
+- `DialogoNuevaConexion.fxml`
 
-\- `PanelEditorSQL.fxml`
+- `PanelEditorSQL.fxml`
 
-\- `PanelResultadoQuery.fxml`
+- `PanelResultadoQuery.fxml`
 
-\- `BarraEstado.fxml`
+- `BarraEstado.fxml`
 
 
 
@@ -112,15 +112,15 @@ Aunque existen mecanismos de retroalimentación, la información de una misma op
 
 \*\*Recomendación:\*\*
 
-\- Mantener un mensaje principal y consistente para cada operación.
+- Mantener un mensaje principal y consistente para cada operación.
 
-\- Diferenciar claramente los estados de procesamiento, éxito y error.
+- Diferenciar claramente los estados de procesamiento, éxito y error.
 
-\- Evitar mensajes contradictorios entre el editor, los resultados y la barra de estado.
+- Evitar mensajes contradictorios entre el editor, los resultados y la barra de estado.
 
 
 
-\### H2. Correspondencia entre el sistema y el mundo real
+### H2. Correspondencia entre el sistema y el mundo real
 
 
 
@@ -130,13 +130,13 @@ Aunque existen mecanismos de retroalimentación, la información de una misma op
 
 \*\*Vistas relacionadas:\*\*
 
-\- `DialogoNuevaConexion.fxml`
+- `DialogoNuevaConexion.fxml`
 
-\- `PanelInfoTabla.fxml`
+- `PanelInfoTabla.fxml`
 
-\- `PanelEstadisticas.fxml`
+- `PanelEstadisticas.fxml`
 
-\- `PanelArbolConexiones.fxml`
+- `PanelArbolConexiones.fxml`
 
 
 
@@ -154,19 +154,19 @@ Esta inconsistencia puede dificultar la comprensión de los estudiantes que toda
 
 \*\*Recomendación:\*\*
 
-\- Utilizar etiquetas uniformes en español.
+- Utilizar etiquetas uniformes en español.
 
-\- Sustituir `Password` por `Contraseña`.
+- Sustituir `Password` por `Contraseña`.
 
-\- Sustituir `Nullable` por `Permite nulos`.
+- Sustituir `Nullable` por `Permite nulos`.
 
-\- Sustituir `Default` por `Valor predeterminado`.
+- Sustituir `Default` por `Valor predeterminado`.
 
-\- Mantener los términos técnicos SQL cuando sean necesarios, acompañándolos de una explicación cuando corresponda.
+- Mantener los términos técnicos SQL cuando sean necesarios, acompañándolos de una explicación cuando corresponda.
 
 
 
-\### H3. Control y libertad del usuario
+### H3. Control y libertad del usuario
 
 
 
@@ -176,13 +176,13 @@ Esta inconsistencia puede dificultar la comprensión de los estudiantes que toda
 
 \*\*Vistas relacionadas:\*\*
 
-\- `DialogoNuevaConexion.fxml`
+- `DialogoNuevaConexion.fxml`
 
-\- `PanelEditorSQL.fxml`
+- `PanelEditorSQL.fxml`
 
-\- `PanelHistorial.fxml`
+- `PanelHistorial.fxml`
 
-\- `PanelResultadoQuery.fxml`
+- `PanelResultadoQuery.fxml`
 
 
 
@@ -200,15 +200,15 @@ La pérdida accidental de una consulta escrita o del historial puede generar inc
 
 \*\*Recomendación:\*\*
 
-\- Incorporar confirmación antes de limpiar el historial.
+- Incorporar confirmación antes de limpiar el historial.
 
-\- Considerar una opción para recuperar el contenido anterior del editor.
+- Considerar una opción para recuperar el contenido anterior del editor.
 
-\- Permitir cancelar las operaciones que todavía no hayan comenzado a ejecutarse.
+- Permitir cancelar las operaciones que todavía no hayan comenzado a ejecutarse.
 
 
 
-\### H4. Consistencia y estándares
+### H4. Consistencia y estándares
 
 
 
@@ -218,13 +218,13 @@ La pérdida accidental de una consulta escrita o del historial puede generar inc
 
 \*\*Vistas relacionadas:\*\*
 
-\- `PanelArbolConexiones.fxml`
+- `PanelArbolConexiones.fxml`
 
-\- `DialogoNuevaConexion.fxml`
+- `DialogoNuevaConexion.fxml`
 
-\- `PanelInfoTabla.fxml`
+- `PanelInfoTabla.fxml`
 
-\- `PanelResultadoQuery.fxml`
+- `PanelResultadoQuery.fxml`
 
 
 
@@ -242,15 +242,15 @@ También existen diferencias terminológicas entre los campos de conexión y las
 
 \*\*Recomendación:\*\*
 
-\- Mantener criterios uniformes para nombrar acciones.
+- Mantener criterios uniformes para nombrar acciones.
 
-\- Incorporar etiquetas emergentes o descripciones accesibles a los botones representados mediante iconos.
+- Incorporar etiquetas emergentes o descripciones accesibles a los botones representados mediante iconos.
 
-\- Unificar los textos y estilos de los controles de toda la aplicación.
+- Unificar los textos y estilos de los controles de toda la aplicación.
 
 
 
-\### H5. Prevención de errores
+### H5. Prevención de errores
 
 
 
@@ -260,11 +260,11 @@ También existen diferencias terminológicas entre los campos de conexión y las
 
 \*\*Vistas relacionadas:\*\*
 
-\- `DialogoNuevaConexion.fxml`
+- `DialogoNuevaConexion.fxml`
 
-\- `PanelEditorSQL.fxml`
+- `PanelEditorSQL.fxml`
 
-\- `PanelArbolConexiones.fxml`
+- `PanelArbolConexiones.fxml`
 
 
 
@@ -286,13 +286,13 @@ Esto puede impedir que el diálogo de creación de conexiones se abra correctame
 
 \*\*Recomendación:\*\*
 
-\- Incorporar el `CheckBox` correspondiente al FXML con `fx:id="checkBoxSSL"`.
+- Incorporar el `CheckBox` correspondiente al FXML con `fx:id="checkBoxSSL"`.
 
-\- Añadir una etiqueta descriptiva, por ejemplo, `Usar conexión SSL`.
+- Añadir una etiqueta descriptiva, por ejemplo, `Usar conexión SSL`.
 
-\- Verificar que todos los campos `@FXML` utilizados durante `initialize()` estén presentes en la vista.
+- Verificar que todos los campos `@FXML` utilizados durante `initialize()` estén presentes en la vista.
 
-\- Incorporar pruebas de carga de los archivos FXML para detectar futuras inconsistencias.
+- Incorporar pruebas de carga de los archivos FXML para detectar futuras inconsistencias.
 
 
 
@@ -306,15 +306,15 @@ El controlador del editor contempla una confirmación para consultas destructiva
 
 \*\*Recomendación:\*\*
 
-\- Mantener la confirmación de operaciones destructivas.
+- Mantener la confirmación de operaciones destructivas.
 
-\- Describir claramente el tipo de operación que se va a ejecutar.
+- Describir claramente el tipo de operación que se va a ejecutar.
 
-\- Diferenciar visualmente las acciones de lectura de las operaciones que modifican datos.
+- Diferenciar visualmente las acciones de lectura de las operaciones que modifican datos.
 
 
 
-\### H6. Reconocimiento antes que recuerdo
+### H6. Reconocimiento antes que recuerdo
 
 
 
@@ -324,13 +324,13 @@ El controlador del editor contempla una confirmación para consultas destructiva
 
 \*\*Vistas relacionadas:\*\*
 
-\- `PanelArbolConexiones.fxml`
+- `PanelArbolConexiones.fxml`
 
-\- `PanelEditorSQL.fxml`
+- `PanelEditorSQL.fxml`
 
-\- `PanelResultadoQuery.fxml`
+- `PanelResultadoQuery.fxml`
 
-\- `PanelInfoTabla.fxml`
+- `PanelInfoTabla.fxml`
 
 
 
@@ -344,11 +344,11 @@ Los botones de nueva conexión, refrescar y eliminar se identifican mediante sí
 
 \*\*Recomendación:\*\*
 
-\- Añadir `tooltip` descriptivos.
+- Añadir `tooltip` descriptivos.
 
-\- Incorporar nombres accesibles para lectores de pantalla.
+- Incorporar nombres accesibles para lectores de pantalla.
 
-\- Utilizar iconos acompañados de etiquetas cuando el espacio lo permita.
+- Utilizar iconos acompañados de etiquetas cuando el espacio lo permita.
 
 
 
@@ -362,15 +362,15 @@ La vista de información de tablas presenta las columnas Nombre, Tipo, Nullable 
 
 \*\*Recomendación:\*\*
 
-\- Utilizar encabezados descriptivos en español.
+- Utilizar encabezados descriptivos en español.
 
-\- Añadir explicaciones contextuales cuando sea necesario.
+- Añadir explicaciones contextuales cuando sea necesario.
 
-\- Mantener visible el nombre de la tabla seleccionada.
+- Mantener visible el nombre de la tabla seleccionada.
 
 
 
-\### H7. Flexibilidad y eficiencia de uso
+### H7. Flexibilidad y eficiencia de uso
 
 
 
@@ -380,11 +380,11 @@ La vista de información de tablas presenta las columnas Nombre, Tipo, Nullable 
 
 \*\*Vistas relacionadas:\*\*
 
-\- `PanelEditorSQL.fxml`
+- `PanelEditorSQL.fxml`
 
-\- `PanelResultadoQuery.fxml`
+- `PanelResultadoQuery.fxml`
 
-\- `PanelArbolConexiones.fxml`
+- `PanelArbolConexiones.fxml`
 
 
 
@@ -398,17 +398,17 @@ El editor SQL permite ejecutar consultas mediante `Ctrl+Enter`, y el controlador
 
 \*\*Recomendación:\*\*
 
-\- Mantener visible el atajo de teclado en el botón de ejecución.
+- Mantener visible el atajo de teclado en el botón de ejecución.
 
-\- Mostrar claramente los controles de paginación.
+- Mostrar claramente los controles de paginación.
 
-\- Proporcionar información sobre la página actual y la cantidad de resultados.
+- Proporcionar información sobre la página actual y la cantidad de resultados.
 
-\- Considerar atajos adicionales para acciones frecuentes.
+- Considerar atajos adicionales para acciones frecuentes.
 
 
 
-\### H8. Diseño estético y minimalista
+### H8. Diseño estético y minimalista
 
 
 
@@ -418,13 +418,13 @@ El editor SQL permite ejecutar consultas mediante `Ctrl+Enter`, y el controlador
 
 \*\*Vistas relacionadas:\*\*
 
-\- `VentanaPrincipal.fxml`
+- `VentanaPrincipal.fxml`
 
-\- `PanelEstadisticas.fxml`
+- `PanelEstadisticas.fxml`
 
-\- `BarraEstado.fxml`
+- `BarraEstado.fxml`
 
-\- `PanelResultadoQuery.fxml`
+- `PanelResultadoQuery.fxml`
 
 
 
@@ -438,17 +438,17 @@ La ventana principal organiza el árbol de conexiones, el editor, los resultados
 
 \*\*Recomendación:\*\*
 
-\- Priorizar el espacio del editor SQL y de los resultados.
+- Priorizar el espacio del editor SQL y de los resultados.
 
-\- Permitir ajustar las divisiones de los paneles.
+- Permitir ajustar las divisiones de los paneles.
 
-\- Evitar que las estadísticas reduzcan excesivamente el área de trabajo.
+- Evitar que las estadísticas reduzcan excesivamente el área de trabajo.
 
-\- Mantener los mensajes de estado breves y legibles.
+- Mantener los mensajes de estado breves y legibles.
 
 
 
-\### H9. Ayudar a los usuarios a reconocer, diagnosticar y recuperarse de errores
+### H9. Ayudar a los usuarios a reconocer, diagnosticar y recuperarse de errores
 
 
 
@@ -458,15 +458,15 @@ La ventana principal organiza el árbol de conexiones, el editor, los resultados
 
 \*\*Vistas relacionadas:\*\*
 
-\- `DialogoNuevaConexion.fxml`
+- `DialogoNuevaConexion.fxml`
 
-\- `PanelArbolConexiones.fxml`
+- `PanelArbolConexiones.fxml`
 
-\- `PanelEditorSQL.fxml`
+- `PanelEditorSQL.fxml`
 
-\- `PanelResultadoQuery.fxml`
+- `PanelResultadoQuery.fxml`
 
-\- `BarraEstado.fxml`
+- `BarraEstado.fxml`
 
 
 
@@ -484,17 +484,17 @@ Esta información es útil para diagnóstico técnico, pero puede resultar insuf
 
 \*\*Recomendación:\*\*
 
-\- Presentar primero una descripción sencilla del error.
+- Presentar primero una descripción sencilla del error.
 
-\- Explicar posibles causas.
+- Explicar posibles causas.
 
-\- Proponer una acción de recuperación.
+- Proponer una acción de recuperación.
 
-\- Mantener los detalles técnicos disponibles como información complementaria.
+- Mantener los detalles técnicos disponibles como información complementaria.
 
 
 
-\### H10. Ayuda y documentación
+### H10. Ayuda y documentación
 
 
 
@@ -504,13 +504,13 @@ Esta información es útil para diagnóstico técnico, pero puede resultar insuf
 
 \*\*Vistas relacionadas:\*\*
 
-\- `VentanaPrincipal.fxml`
+- `VentanaPrincipal.fxml`
 
-\- `DialogoNuevaConexion.fxml`
+- `DialogoNuevaConexion.fxml`
 
-\- `PanelEditorSQL.fxml`
+- `PanelEditorSQL.fxml`
 
-\- `PanelArbolConexiones.fxml`
+- `PanelArbolConexiones.fxml`
 
 
 
@@ -524,19 +524,19 @@ La ventana principal dispone de un menú `Ayuda` con la opción `Acerca de`, per
 
 \*\*Recomendación:\*\*
 
-\- Incorporar una guía breve para configurar conexiones.
+- Incorporar una guía breve para configurar conexiones.
 
-\- Añadir explicaciones de los controles principales.
+- Añadir explicaciones de los controles principales.
 
-\- Documentar el atajo `Ctrl+Enter`.
+- Documentar el atajo `Ctrl+Enter`.
 
-\- Proporcionar ejemplos básicos de consultas SQL.
+- Proporcionar ejemplos básicos de consultas SQL.
 
-\- Facilitar el acceso a la documentación del proyecto.
+- Facilitar el acceso a la documentación del proyecto.
 
 
 
-\## 4. Resumen de hallazgos por vista
+## 4. Resumen de hallazgos por vista
 
 
 
@@ -564,7 +564,7 @@ La ventana principal dispone de un menú `Ayuda` con la opción `Acerca de`, per
 
 
 
-\## 5. Los cinco hallazgos más críticos para la experiencia estudiantil
+## 5. Los cinco hallazgos más críticos para la experiencia estudiantil
 
 
 
@@ -588,11 +588,11 @@ Se priorizan los siguientes problemas considerando su severidad y el impacto que
 
 
 
-\## 6. Plan de mejoras recomendado
+## 6. Plan de mejoras recomendado
 
 
 
-\### Prioridad alta
+### Prioridad alta
 
 
 
@@ -604,7 +604,7 @@ Se priorizan los siguientes problemas considerando su severidad y el impacto que
 
 
 
-\### Prioridad media
+### Prioridad media
 
 
 
@@ -616,7 +616,7 @@ Se priorizan los siguientes problemas considerando su severidad y el impacto que
 
 
 
-\### Prioridad baja
+### Prioridad baja
 
 
 
@@ -628,7 +628,7 @@ Se priorizan los siguientes problemas considerando su severidad y el impacto que
 
 
 
-\## 7. Conclusión
+## 7. Conclusión
 
 
 
@@ -648,7 +648,7 @@ La corrección de este problema, junto con las mejoras de retroalimentación y a
 
 
 
-\---
+---
 
 
 
