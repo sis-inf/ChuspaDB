@@ -52,7 +52,7 @@ Para verlas usa `ls -la ~`.
 
 ### 4. Activar el modo portable
 
-En modo portable, la carpeta de datos `.chuspadb` se crea junto al programa. Los registros siguen guardándose en `.ChuspaDB/logs`, dentro de tu directorio de usuario.Solo funciona al ejecutar el archivo `.jar`, no con `mvn javafx:run`. Desde la carpeta `ChuspaDB`:
+En modo portable, la carpeta de datos `.chuspadb` se crea junto al programa. Los registros siguen guardándose en `.ChuspaDB/logs`, dentro de tu directorio de usuario. Solo funciona al ejecutar el archivo `.jar`, no con `mvn javafx:run`. Desde la carpeta `ChuspaDB`:
 
 ```bash
 mvn clean package -DskipTests
