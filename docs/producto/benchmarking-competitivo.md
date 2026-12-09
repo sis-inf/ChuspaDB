@@ -1,8 +1,8 @@
-\# Benchmarking competitivo de ChuspaDB
+# Benchmarking competitivo de ChuspaDB
 
 
 
-\## 1. Objetivo
+## 1. Objetivo
 
 
 
@@ -18,21 +18,21 @@ La comparación considera los siguientes criterios:
 
 
 
-\- Consumo de memoria RAM.
+- Consumo de memoria RAM.
 
-\- Facilidad de uso en el aula.
+- Facilidad de uso en el aula.
 
-\- Disponibilidad de modo portable.
+- Disponibilidad de modo portable.
 
-\- Seguridad durante operaciones DML.
+- Seguridad durante operaciones DML.
 
-\- Soporte para múltiples motores de bases de datos.
+- Soporte para múltiples motores de bases de datos.
 
-\- Brechas funcionales y oportunidades de mejora.
+- Brechas funcionales y oportunidades de mejora.
 
 
 
-\## 2. Alcance y metodología
+## 2. Alcance y metodología
 
 
 
@@ -58,11 +58,11 @@ Para obtener resultados cuantitativos sería necesario ejecutar pruebas controla
 
 
 
-\## 3. Productos evaluados
+## 3. Productos evaluados
 
 
 
-\### 3.1. ChuspaDB
+### 3.1. ChuspaDB
 
 
 
@@ -74,25 +74,25 @@ Características verificadas:
 
 
 
-\- Soporte para MySQL, PostgreSQL y SQLite.
+- Soporte para MySQL, PostgreSQL y SQLite.
 
-\- Editor SQL con resaltado de sintaxis.
+- Editor SQL con resaltado de sintaxis.
 
-\- Historial y favoritos de consultas.
+- Historial y favoritos de consultas.
 
-\- Generador de SQL.
+- Generador de SQL.
 
-\- Validación y confirmación de operaciones DML.
+- Validación y confirmación de operaciones DML.
 
-\- Ejecución asíncrona de consultas.
+- Ejecución asíncrona de consultas.
 
-\- Exportación de resultados a CSV y JSON.
+- Exportación de resultados a CSV y JSON.
 
-\- Modo portable mediante `portable.flag`.
+- Modo portable mediante `portable.flag`.
 
 
 
-\### 3.2. DBeaver Community
+### 3.2. DBeaver Community
 
 
 
@@ -104,7 +104,7 @@ Destaca por su amplia compatibilidad, administración de conexiones, exploració
 
 
 
-\### 3.3. DataGrip
+### 3.3. DataGrip
 
 
 
@@ -116,7 +116,7 @@ Está orientado a flujos de trabajo profesionales y dispone de funcionalidades a
 
 
 
-\### 3.4. HeidiSQL
+### 3.4. HeidiSQL
 
 
 
@@ -128,7 +128,7 @@ Destaca por ofrecer una distribución portable para Windows y por su enfoque pr�
 
 
 
-\### 3.5. pgAdmin
+### 3.5. pgAdmin
 
 
 
@@ -140,7 +140,7 @@ Dispone de una aplicación de escritorio que utiliza un servidor web local para 
 
 
 
-\## 4. Tabla comparativa
+## 4. Tabla comparativa
 
 
 
@@ -166,23 +166,23 @@ Dispone de una aplicación de escritorio que utiliza un servidor web local para 
 
 
 
-\- ChuspaDB destaca por su enfoque académico, su simplicidad y la confirmación explícita de operaciones DML.
+- ChuspaDB destaca por su enfoque académico, su simplicidad y la confirmación explícita de operaciones DML.
 
-\- DBeaver Community y DataGrip ofrecen una compatibilidad más amplia con distintos motores.
+- DBeaver Community y DataGrip ofrecen una compatibilidad más amplia con distintos motores.
 
-\- HeidiSQL constituye un competidor relevante en cuanto a portabilidad.
+- HeidiSQL constituye un competidor relevante en cuanto a portabilidad.
 
-\- pgAdmin ofrece herramientas especializadas para PostgreSQL.
+- pgAdmin ofrece herramientas especializadas para PostgreSQL.
 
-\- No existen mediciones homogéneas de RAM suficientes para afirmar que ChuspaDB consume menos memoria que todos sus competidores.
-
-
-
-\## 5. Diferenciadores de ChuspaDB
+- No existen mediciones homogéneas de RAM suficientes para afirmar que ChuspaDB consume menos memoria que todos sus competidores.
 
 
 
-\### 5.1. Simplicidad académica
+## 5. Diferenciadores de ChuspaDB
+
+
+
+### 5.1. Simplicidad académica
 
 
 
@@ -202,7 +202,7 @@ Esta orientación permite plantear una experiencia centrada en las prácticas ac
 
 
 
-\### 5.2. Modo portable
+### 5.2. Modo portable
 
 
 
@@ -222,7 +222,7 @@ Esto facilita distribuir la aplicación en laboratorios, unidades USB y equipos 
 
 
 
-\### 5.3. Confirmación DML explícita
+### 5.3. Confirmación DML explícita
 
 
 
@@ -242,7 +242,7 @@ El objetivo es fomentar una ejecución consciente de las consultas y reducir err
 
 
 
-\## 6. Brechas prioritarias
+## 6. Brechas prioritarias
 
 
 
@@ -270,7 +270,7 @@ Se identifican las siguientes oportunidades de mejora, ordenadas según su impac
 
 
 
-\## 7. Plan de mejora propuesto
+## 7. Plan de mejora propuesto
 
 
 
@@ -278,7 +278,7 @@ Se propone el siguiente orden de implementación:
 
 
 
-\### Corto plazo
+### Corto plazo
 
 
 
@@ -290,7 +290,7 @@ Se propone el siguiente orden de implementación:
 
 
 
-\### Mediano plazo
+### Mediano plazo
 
 
 
@@ -302,7 +302,7 @@ Se propone el siguiente orden de implementación:
 
 
 
-\### Largo plazo
+### Largo plazo
 
 
 
@@ -312,7 +312,7 @@ Se propone el siguiente orden de implementación:
 
 
 
-\## 8. Conclusiones
+## 8. Conclusiones
 
 
 
@@ -336,77 +336,77 @@ La evolución de estas áreas permitirá fortalecer la aplicación sin perder su
 
 
 
-\## 9. Referencias
+## 9. Referencias
 
 
 
-\### Documentación del proyecto
+### Documentación del proyecto
 
 
 
-\- `README.md`
+- `README.md`
 
-\- `docs/guia-despliegue-portable.md`
+- `docs/guia-despliegue-portable.md`
 
-\- `docs/seguridad-conexiones.md`
+- `docs/seguridad-conexiones.md`
 
-\- `docs/cifrado-passwords.md`
+- `docs/cifrado-passwords.md`
 
-\- `docs/rendimiento.md`
+- `docs/rendimiento.md`
 
-\- `docs/limitaciones.md`
+- `docs/limitaciones.md`
 
-\- `docs/flujo-ejecucion-query.md`
+- `docs/flujo-ejecucion-query.md`
 
 
 
-\### Documentación oficial de los competidores
+### Documentación oficial de los competidores
 
 
 
 \*\*DBeaver Community\*\*
 
-\- \[Página oficial de DBeaver Community](https://dbeaver.com/edition/community/)
+- [Página oficial de DBeaver Community](https://dbeaver.com/edition/community/)
 
-\- \[Controladores y bases de datos compatibles](https://dbeaver.com/docs/dbeaver/Database-drivers/)
+- [Controladores y bases de datos compatibles](https://dbeaver.com/docs/dbeaver/Database-drivers/)
 
-\- \[Ubicación del workspace](https://dbeaver.com/docs/dbeaver/Workspace-Location/)
+- [Ubicación del workspace](https://dbeaver.com/docs/dbeaver/Workspace-Location/)
 
 
 
 \*\*DataGrip\*\*
 
-\- \[Bases de datos compatibles](https://www.jetbrains.com/help/datagrip/managing-data-sources.html)
+- [Bases de datos compatibles](https://www.jetbrains.com/help/datagrip/managing-data-sources.html)
 
-\- \[Requisitos de instalación](https://www.jetbrains.com/help/datagrip/installation-guide.html)
+- [Requisitos de instalación](https://www.jetbrains.com/help/datagrip/installation-guide.html)
 
-\- \[Directorios de configuración y datos](https://www.jetbrains.com/help/datagrip/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html)
+- [Directorios de configuración y datos](https://www.jetbrains.com/help/datagrip/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html)
 
 
 
 \*\*HeidiSQL\*\*
 
-\- \[Descargas y versión portable](https://www.heidisql.com/download.php)
+- [Descargas y versión portable](https://www.heidisql.com/download.php)
 
-\- \[Documentación sobre el modo portable](https://www.heidisql.com/help.php?place=installer)
+- [Documentación sobre el modo portable](https://www.heidisql.com/help.php?place=installer)
 
-\- \[Repositorio oficial del proyecto](https://github.com/heidisql/heidisql)
+- [Repositorio oficial del proyecto](https://github.com/heidisql/heidisql)
 
 
 
 \*\*pgAdmin\*\*
 
-\- \[Documentación oficial de pgAdmin](https://www.pgadmin.org/docs/pgadmin4/latest/)
+- [Documentación oficial de pgAdmin](https://www.pgadmin.org/docs/pgadmin4/latest/)
 
-\- \[Herramienta de consultas SQL](https://www.pgadmin.org/docs/pgadmin4/latest/query\_tool.html)
+- [Herramienta de consultas SQL](https://www.pgadmin.org/docs/pgadmin4/latest/query\_tool.html)
 
-\- \[Despliegue de escritorio](https://www.pgadmin.org/docs/pgadmin4/latest/desktop\_deployment.html)
+- [Despliegue de escritorio](https://www.pgadmin.org/docs/pgadmin4/latest/desktop\_deployment.html)
 
-\- \[Preguntas frecuentes y rendimiento](https://www.pgadmin.org/faq/)
+- [Preguntas frecuentes y rendimiento](https://www.pgadmin.org/faq/)
 
 
 
-\---
+---
 
 
 
