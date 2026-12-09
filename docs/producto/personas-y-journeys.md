@@ -1,8 +1,8 @@
-\# User Personas y User Journeys de ChuspaDB
+# User Personas y User Journeys de ChuspaDB
 
 
 
-\## 1. Objetivo
+## 1. Objetivo
 
 
 
@@ -18,7 +18,7 @@ Las personas descritas son arquetipos funcionales construidos a partir del públ
 
 
 
-\## 2. Contexto del producto
+## 2. Contexto del producto
 
 
 
@@ -26,67 +26,67 @@ ChuspaDB es un gestor de bases de datos de escritorio desarrollado en Java y Jav
 
 
 
-\### 2.1. Motores soportados
+### 2.1. Motores soportados
 
 
 
-\- SQLite: trabaja con un archivo local y no necesita un servidor.
+- SQLite: trabaja con un archivo local y no necesita un servidor.
 
-\- MySQL: requiere un servidor en ejecución.
+- MySQL: requiere un servidor en ejecución.
 
-\- PostgreSQL: requiere un servidor en ejecución.
-
-
-
-\### 2.2. Funcionalidades relevantes
+- PostgreSQL: requiere un servidor en ejecución.
 
 
 
-\- Configuración y almacenamiento de conexiones.
-
-\- Exploración de esquemas y tablas.
-
-\- Editor SQL con resaltado de sintaxis.
-
-\- Historial y favoritos de consultas.
-
-\- Generación y ejecución asíncrona de consultas.
-
-\- Validación de instrucciones SQL.
-
-\- Confirmación explícita antes de ejecutar operaciones DML.
-
-\- Visualización de resultados.
-
-\- Exportación de resultados a CSV y JSON.
-
-\- Servicios de importación desde CSV y JSON.
+### 2.2. Funcionalidades relevantes
 
 
 
-\### 2.3. Consideraciones y limitaciones
+- Configuración y almacenamiento de conexiones.
+
+- Exploración de esquemas y tablas.
+
+- Editor SQL con resaltado de sintaxis.
+
+- Historial y favoritos de consultas.
+
+- Generación y ejecución asíncrona de consultas.
+
+- Validación de instrucciones SQL.
+
+- Confirmación explícita antes de ejecutar operaciones DML.
+
+- Visualización de resultados.
+
+- Exportación de resultados a CSV y JSON.
+
+- Servicios de importación desde CSV y JSON.
 
 
 
-\- El historial de consultas es volátil y se pierde al cerrar la aplicación.
-
-\- La interfaz recomienda un máximo de 10.000 filas para mantener un rendimiento adecuado.
-
-\- Las credenciales almacenadas localmente en `conexiones.json` no cuentan actualmente con cifrado integrado.
-
-\- SQLite presenta limitaciones de concurrencia para escrituras simultáneas.
-
-\- Los archivos CSV se generan en UTF-8 sin BOM y utilizan la coma como separador.
-
-\- Para visualizar correctamente acentos en Excel, se recomienda importar el archivo mediante la opción de datos desde texto/CSV y seleccionar UTF-8.
+### 2.3. Consideraciones y limitaciones
 
 
 
-\## 3. User Personas
+- El historial de consultas es volátil y se pierde al cerrar la aplicación.
+
+- La interfaz recomienda un máximo de 10.000 filas para mantener un rendimiento adecuado.
+
+- Las credenciales almacenadas localmente en `conexiones.json` no cuentan actualmente con cifrado integrado.
+
+- SQLite presenta limitaciones de concurrencia para escrituras simultáneas.
+
+- Los archivos CSV se generan en UTF-8 sin BOM y utilizan la coma como separador.
+
+- Para visualizar correctamente acentos en Excel, se recomienda importar el archivo mediante la opción de datos desde texto/CSV y seleccionar UTF-8.
 
 
 
-\### 3.1. Persona 1: Estudiante de Bases de Datos I/II
+## 3. User Personas
+
+
+
+### 3.1. Persona 1: Estudiante de Bases de Datos I/II
 
 
 
@@ -116,15 +116,15 @@ ChuspaDB es un gestor de bases de datos de escritorio desarrollado en Java y Jav
 
 
 
-\- Aprender SQL mediante ejercicios prácticos.
+- Aprender SQL mediante ejercicios prácticos.
 
-\- Crear y consultar bases de datos sin una configuración compleja.
+- Crear y consultar bases de datos sin una configuración compleja.
 
-\- Visualizar los resultados de sus consultas.
+- Visualizar los resultados de sus consultas.
 
-\- Exportar datos para elaborar informes y tareas académicas.
+- Exportar datos para elaborar informes y tareas académicas.
 
-\- Comprender las consecuencias de las operaciones de modificación y eliminación.
+- Comprender las consecuencias de las operaciones de modificación y eliminación.
 
 
 
@@ -132,15 +132,15 @@ ChuspaDB es un gestor de bases de datos de escritorio desarrollado en Java y Jav
 
 
 
-\- Una interfaz gráfica fácil de comprender.
+- Una interfaz gráfica fácil de comprender.
 
-\- Conexión sencilla a una base de datos local.
+- Conexión sencilla a una base de datos local.
 
-\- Mensajes de error claros y comprensibles.
+- Mensajes de error claros y comprensibles.
 
-\- Confirmaciones antes de ejecutar operaciones que puedan modificar datos.
+- Confirmaciones antes de ejecutar operaciones que puedan modificar datos.
 
-\- Acceso rápido a las tablas y resultados.
+- Acceso rápido a las tablas y resultados.
 
 
 
@@ -148,15 +148,15 @@ ChuspaDB es un gestor de bases de datos de escritorio desarrollado en Java y Jav
 
 
 
-\- Dificultad para configurar conexiones JDBC cuando empieza a trabajar con motores cliente-servidor.
+- Dificultad para configurar conexiones JDBC cuando empieza a trabajar con motores cliente-servidor.
 
-\- Temor a ejecutar accidentalmente un `DELETE` sin una condición `WHERE`.
+- Temor a ejecutar accidentalmente un `DELETE` sin una condición `WHERE`.
 
-\- Dificultad para interpretar errores SQL.
+- Dificultad para interpretar errores SQL.
 
-\- Pérdida del historial de consultas al cerrar la aplicación.
+- Pérdida del historial de consultas al cerrar la aplicación.
 
-\- Problemas al visualizar caracteres acentuados en archivos CSV abiertos directamente en Excel.
+- Problemas al visualizar caracteres acentuados en archivos CSV abiertos directamente en Excel.
 
 
 
@@ -172,17 +172,17 @@ ChuspaDB es un gestor de bases de datos de escritorio desarrollado en Java y Jav
 
 
 
-\- Incorporar ejemplos de consultas y bases de datos de práctica.
+- Incorporar ejemplos de consultas y bases de datos de práctica.
 
-\- Mejorar la explicación de errores SQL.
+- Mejorar la explicación de errores SQL.
 
-\- Mostrar advertencias claras para operaciones destructivas.
+- Mostrar advertencias claras para operaciones destructivas.
 
-\- Facilitar la revisión de las consultas antes de ejecutarlas.
+- Facilitar la revisión de las consultas antes de ejecutarlas.
 
 
 
-\### 3.2. Persona 2: DBA junior
+### 3.2. Persona 2: DBA junior
 
 
 
@@ -212,15 +212,15 @@ ChuspaDB es un gestor de bases de datos de escritorio desarrollado en Java y Jav
 
 
 
-\- Gestionar diferentes motores desde una sola aplicación.
+- Gestionar diferentes motores desde una sola aplicación.
 
-\- Explorar esquemas y tablas.
+- Explorar esquemas y tablas.
 
-\- Ejecutar consultas SQL con rapidez.
+- Ejecutar consultas SQL con rapidez.
 
-\- Modificar datos con un mecanismo de confirmación.
+- Modificar datos con un mecanismo de confirmación.
 
-\- Exportar resultados para análisis o intercambio.
+- Exportar resultados para análisis o intercambio.
 
 
 
@@ -228,15 +228,15 @@ ChuspaDB es un gestor de bases de datos de escritorio desarrollado en Java y Jav
 
 
 
-\- Configuración clara de host, puerto, usuario y base de datos.
+- Configuración clara de host, puerto, usuario y base de datos.
 
-\- Información comprensible sobre errores de conexión JDBC.
+- Información comprensible sobre errores de conexión JDBC.
 
-\- Acceso rápido al editor SQL y a los resultados.
+- Acceso rápido al editor SQL y a los resultados.
 
-\- Confirmación antes de ejecutar instrucciones DML.
+- Confirmación antes de ejecutar instrucciones DML.
 
-\- Posibilidad de trabajar con conexiones SSL cuando el motor lo permita.
+- Posibilidad de trabajar con conexiones SSL cuando el motor lo permita.
 
 
 
@@ -244,15 +244,15 @@ ChuspaDB es un gestor de bases de datos de escritorio desarrollado en Java y Jav
 
 
 
-\- Errores de conexión causados por parámetros JDBC incorrectos o servicios que no están disponibles.
+- Errores de conexión causados por parámetros JDBC incorrectos o servicios que no están disponibles.
 
-\- Riesgo de ejecutar operaciones `UPDATE` o `DELETE` sobre registros no deseados.
+- Riesgo de ejecutar operaciones `UPDATE` o `DELETE` sobre registros no deseados.
 
-\- Necesidad de revisar cuidadosamente las condiciones `WHERE`.
+- Necesidad de revisar cuidadosamente las condiciones `WHERE`.
 
-\- Pérdida del historial al cerrar la aplicación.
+- Pérdida del historial al cerrar la aplicación.
 
-\- Preocupación por el almacenamiento local de contraseñas sin cifrado integrado.
+- Preocupación por el almacenamiento local de contraseñas sin cifrado integrado.
 
 
 
@@ -268,19 +268,19 @@ ChuspaDB es un gestor de bases de datos de escritorio desarrollado en Java y Jav
 
 
 
-\- Proporcionar mensajes de diagnóstico de conexión más específicos.
+- Proporcionar mensajes de diagnóstico de conexión más específicos.
 
-\- Incorporar una vista previa de las filas afectadas por operaciones DML.
+- Incorporar una vista previa de las filas afectadas por operaciones DML.
 
-\- Permitir recuperar el historial de consultas entre sesiones.
+- Permitir recuperar el historial de consultas entre sesiones.
 
-\- Incorporar un mecanismo seguro para almacenar credenciales.
+- Incorporar un mecanismo seguro para almacenar credenciales.
 
-\- Mejorar la información sobre el estado de las conexiones.
+- Mejorar la información sobre el estado de las conexiones.
 
 
 
-\### 3.3. Persona 3: Docente de laboratorio
+### 3.3. Persona 3: Docente de laboratorio
 
 
 
@@ -310,15 +310,15 @@ ChuspaDB es un gestor de bases de datos de escritorio desarrollado en Java y Jav
 
 
 
-\- Preparar ejercicios prácticos de SQL.
+- Preparar ejercicios prácticos de SQL.
 
-\- Demostrar operaciones de consulta y modificación de datos.
+- Demostrar operaciones de consulta y modificación de datos.
 
-\- Utilizar diferentes motores en actividades académicas.
+- Utilizar diferentes motores en actividades académicas.
 
-\- Facilitar la visualización de resultados.
+- Facilitar la visualización de resultados.
 
-\- Compartir datos de ejemplo mediante archivos de intercambio.
+- Compartir datos de ejemplo mediante archivos de intercambio.
 
 
 
@@ -326,15 +326,15 @@ ChuspaDB es un gestor de bases de datos de escritorio desarrollado en Java y Jav
 
 
 
-\- Interfaz sencilla para explicar los conceptos durante una clase.
+- Interfaz sencilla para explicar los conceptos durante una clase.
 
-\- Compatibilidad con los motores utilizados en las prácticas.
+- Compatibilidad con los motores utilizados en las prácticas.
 
-\- Confirmaciones visibles para operaciones que modifican datos.
+- Confirmaciones visibles para operaciones que modifican datos.
 
-\- Exportación de resultados en formatos conocidos.
+- Exportación de resultados en formatos conocidos.
 
-\- Procedimientos de configuración fáciles de reproducir en diferentes equipos.
+- Procedimientos de configuración fáciles de reproducir en diferentes equipos.
 
 
 
@@ -342,15 +342,15 @@ ChuspaDB es un gestor de bases de datos de escritorio desarrollado en Java y Jav
 
 
 
-\- Tiempo perdido cuando los estudiantes no consiguen configurar correctamente sus conexiones JDBC.
+- Tiempo perdido cuando los estudiantes no consiguen configurar correctamente sus conexiones JDBC.
 
-\- Riesgo de que un estudiante elimine o modifique datos accidentalmente.
+- Riesgo de que un estudiante elimine o modifique datos accidentalmente.
 
-\- Diferencias de configuración entre equipos del laboratorio.
+- Diferencias de configuración entre equipos del laboratorio.
 
-\- Problemas de codificación UTF-8 al compartir archivos CSV.
+- Problemas de codificación UTF-8 al compartir archivos CSV.
 
-\- Dificultad para recuperar el trabajo de una sesión anterior cuando se pierde el historial.
+- Dificultad para recuperar el trabajo de una sesión anterior cuando se pierde el historial.
 
 
 
@@ -366,19 +366,19 @@ ChuspaDB es un gestor de bases de datos de escritorio desarrollado en Java y Jav
 
 
 
-\- Preparar configuraciones y bases de datos de ejemplo para las prácticas.
+- Preparar configuraciones y bases de datos de ejemplo para las prácticas.
 
-\- Incorporar guías contextuales para las operaciones más comunes.
+- Incorporar guías contextuales para las operaciones más comunes.
 
-\- Facilitar la distribución de ejercicios y conjuntos de datos.
+- Facilitar la distribución de ejercicios y conjuntos de datos.
 
-\- Mejorar las advertencias de seguridad durante las prácticas.
+- Mejorar las advertencias de seguridad durante las prácticas.
 
-\- Simplificar la preparación de entornos de laboratorio.
+- Simplificar la preparación de entornos de laboratorio.
 
 
 
-\## 4. User Journeys
+## 4. User Journeys
 
 
 
@@ -386,7 +386,7 @@ Los siguientes recorridos describen las interacciones principales de cada escena
 
 
 
-\### 4.1. Journey 1: Primera conexión a SQLite
+### 4.1. Journey 1: Primera conexión a SQLite
 
 
 
@@ -434,13 +434,13 @@ El estudiante consigue conectarse a un archivo SQLite, explorar las tablas y eje
 
 
 
-\- No comprender qué datos necesita una conexión.
+- No comprender qué datos necesita una conexión.
 
-\- No localizar el archivo SQLite.
+- No localizar el archivo SQLite.
 
-\- No interpretar los errores de conexión.
+- No interpretar los errores de conexión.
 
-\- No identificar rápidamente el editor y el panel de resultados.
+- No identificar rápidamente el editor y el panel de resultados.
 
 
 
@@ -448,19 +448,19 @@ El estudiante consigue conectarse a un archivo SQLite, explorar las tablas y eje
 
 
 
-\- Incorporar una explicación breve de los campos de conexión.
+- Incorporar una explicación breve de los campos de conexión.
 
-\- Ofrecer ejemplos de rutas y archivos SQLite.
+- Ofrecer ejemplos de rutas y archivos SQLite.
 
-\- Mejorar los mensajes de error con posibles causas y soluciones.
+- Mejorar los mensajes de error con posibles causas y soluciones.
 
-\- Proporcionar una base de datos de ejemplo para la primera ejecución.
+- Proporcionar una base de datos de ejemplo para la primera ejecución.
 
-\- Facilitar el acceso a consultas de práctica.
+- Facilitar el acceso a consultas de práctica.
 
 
 
-\### 4.2. Journey 2: Ejecución de consultas y confirmación segura de DML
+### 4.2. Journey 2: Ejecución de consultas y confirmación segura de DML
 
 
 
@@ -510,15 +510,15 @@ El DBA junior puede consultar datos y ejecutar operaciones DML después de recib
 
 
 
-\- Configuración JDBC incorrecta.
+- Configuración JDBC incorrecta.
 
-\- Incertidumbre sobre el alcance de una operación `DELETE`.
+- Incertidumbre sobre el alcance de una operación `DELETE`.
 
-\- Temor a modificar registros equivocados.
+- Temor a modificar registros equivocados.
 
-\- Dificultad para interpretar errores SQL.
+- Dificultad para interpretar errores SQL.
 
-\- Necesidad de distinguir entre una operación de lectura y una operación que modifica datos.
+- Necesidad de distinguir entre una operación de lectura y una operación que modifica datos.
 
 
 
@@ -538,19 +538,19 @@ La confirmación explícita es una medida de protección, pero no sustituye la r
 
 
 
-\- Mostrar una advertencia específica cuando una operación `UPDATE` o `DELETE` no incluya `WHERE`.
+- Mostrar una advertencia específica cuando una operación `UPDATE` o `DELETE` no incluya `WHERE`.
 
-\- Permitir revisar la consulta completa dentro del diálogo de confirmación.
+- Permitir revisar la consulta completa dentro del diálogo de confirmación.
 
-\- Incorporar una vista previa de los registros afectados cuando sea técnicamente posible.
+- Incorporar una vista previa de los registros afectados cuando sea técnicamente posible.
 
-\- Mostrar mensajes de error con información útil para corregir problemas JDBC y SQL.
+- Mostrar mensajes de error con información útil para corregir problemas JDBC y SQL.
 
-\- Facilitar la consulta del historial durante la sesión.
+- Facilitar la consulta del historial durante la sesión.
 
 
 
-\### 4.3. Journey 3: Exportación e importación de datos
+### 4.3. Journey 3: Exportación e importación de datos
 
 
 
@@ -602,15 +602,15 @@ El docente obtiene un archivo CSV con los resultados de su consulta y puede util
 
 
 
-\- Problemas de visualización de caracteres acentuados por una selección incorrecta de codificación.
+- Problemas de visualización de caracteres acentuados por una selección incorrecta de codificación.
 
-\- Confusión sobre el separador utilizado en CSV.
+- Confusión sobre el separador utilizado en CSV.
 
-\- Archivos con encabezados vacíos o columnas inconsistentes.
+- Archivos con encabezados vacíos o columnas inconsistentes.
 
-\- Errores durante la inserción de registros.
+- Errores durante la inserción de registros.
 
-\- Necesidad de identificar cuáles filas fueron insertadas y cuáles fallaron.
+- Necesidad de identificar cuáles filas fueron insertadas y cuáles fallaron.
 
 
 
@@ -652,21 +652,21 @@ El proyecto también contiene servicios `ImportadorCSV` e `ImportadorJSON`, así
 
 
 
-\- Mostrar claramente la codificación y el separador utilizado.
+- Mostrar claramente la codificación y el separador utilizado.
 
-\- Incorporar una vista previa del archivo antes de importar.
+- Incorporar una vista previa del archivo antes de importar.
 
-\- Validar encabezados y cantidad de columnas antes de iniciar la operación.
+- Validar encabezados y cantidad de columnas antes de iniciar la operación.
 
-\- Presentar un resumen de filas insertadas y fallidas.
+- Presentar un resumen de filas insertadas y fallidas.
 
-\- Mejorar los mensajes de error de importación.
+- Mejorar los mensajes de error de importación.
 
-\- Ofrecer instrucciones visibles para abrir correctamente archivos UTF-8 en Excel.
+- Ofrecer instrucciones visibles para abrir correctamente archivos UTF-8 en Excel.
 
 
 
-\## 5. Matriz de oportunidades de mejora
+## 5. Matriz de oportunidades de mejora
 
 
 
@@ -696,7 +696,7 @@ La siguiente matriz reúne oportunidades identificadas en los recorridos. Son pr
 
 
 
-\## 6. Conclusiones
+## 6. Conclusiones
 
 
 
@@ -704,11 +704,11 @@ Los tres perfiles muestran necesidades diferentes, pero comparten la importancia
 
 
 
-\- El estudiante necesita una experiencia de aprendizaje sencilla, especialmente durante su primera conexión y ejecución de consultas.
+- El estudiante necesita una experiencia de aprendizaje sencilla, especialmente durante su primera conexión y ejecución de consultas.
 
-\- El DBA junior necesita herramientas para administrar conexiones y ejecutar SQL con mayor confianza y control.
+- El DBA junior necesita herramientas para administrar conexiones y ejecutar SQL con mayor confianza y control.
 
-\- El docente necesita recorridos reproducibles que permitan preparar ejercicios, demostrar funcionalidades y compartir datos.
+- El docente necesita recorridos reproducibles que permitan preparar ejercicios, demostrar funcionalidades y compartir datos.
 
 
 
@@ -720,32 +720,32 @@ Este documento sirve como referencia funcional y de UX para priorizar mejoras fu
 
 
 
-\## 7. Referencias internas
+## 7. Referencias internas
 
 
 
-\- `README.md`: descripción, público objetivo, motores y uso rápido.
+- `README.md`: descripción, público objetivo, motores y uso rápido.
 
-\- `docs/limitaciones.md`: restricciones de interfaz, historial, SQLite y exportación.
+- `docs/limitaciones.md`: restricciones de interfaz, historial, SQLite y exportación.
 
-\- `docs/flujo-ejecucion-query.md`: validación, confirmación DML y ejecución de consultas.
+- `docs/flujo-ejecucion-query.md`: validación, confirmación DML y ejecución de consultas.
 
-\- `docs/seguridad-conexiones.md`: almacenamiento de conexiones y protección de credenciales.
+- `docs/seguridad-conexiones.md`: almacenamiento de conexiones y protección de credenciales.
 
-\- `docs/exportacion.md`: formatos, codificación UTF-8, exportación e importación.
+- `docs/exportacion.md`: formatos, codificación UTF-8, exportación e importación.
 
-\- `docs/guia-nuevo-exportador.md`: integración de exportadores.
+- `docs/guia-nuevo-exportador.md`: integración de exportadores.
 
-\- `docs/casos-de-uso.md`: casos de uso del sistema.
+- `docs/casos-de-uso.md`: casos de uso del sistema.
 
-\- `docs/requerimientos.md`: requerimientos funcionales.
+- `docs/requerimientos.md`: requerimientos funcionales.
 
-\- `docs/trazabilidad-mvp.md`: trazabilidad de funcionalidades.
+- `docs/trazabilidad-mvp.md`: trazabilidad de funcionalidades.
 
-\- `src/main/java/edu/sisinf/estante/servicio/ImportadorCSV.java`
+- `src/main/java/edu/sisinf/estante/servicio/ImportadorCSV.java`
 
-\- `src/main/java/edu/sisinf/estante/servicio/ImportadorJSON.java`
+- `src/main/java/edu/sisinf/estante/servicio/ImportadorJSON.java`
 
-\- `src/main/java/edu/sisinf/estante/modelo/ImportacionResultado.java`
+- `src/main/java/edu/sisinf/estante/modelo/ImportacionResultado.java`
 
-\- `src/main/java/edu/sisinf/estante/controller/PanelResultadoQueryController.java`
+- `src/main/java/edu/sisinf/estante/controller/PanelResultadoQueryController.java`
