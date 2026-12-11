@@ -13,7 +13,8 @@ resultados a CSV. Basada en `pom.xml`, `src/main/java/edu/sisinf/estante/Launche
   apertura de la ventana principal **ChuspaDB** sin excepciones.
 - Alta de una conexión SQLite desde el menú **Archivo → Nueva conexión...** (diálogo **Nueva conexión**:
   botones **Probar conexión** y **Guardar**).
-- Conexión por doble clic en el árbol de conexiones y esquema mostrado debajo de la conexión.
+- Conexión por doble clic en el árbol de conexiones, esquema mostrado debajo de la conexión y tablas mostradas
+  debajo del esquema (DB-SMK-13).
 - Ejecución de `SELECT 1` y de un `SELECT` sobre una tabla con el botón **Ejecutar (Ctrl+Enter)** del editor SQL.
 - Exportación básica a CSV con el botón **Exportar CSV...** → **Exportar a CSV...** del panel de resultados.
 - Mensajes de error de los casos inválidos más comunes (consulta vacía, sin conexión, tabla inexistente,
@@ -24,8 +25,6 @@ resultados a CSV. Basada en `pom.xml`, `src/main/java/edu/sisinf/estante/Launche
 - Conexiones a MySQL y PostgreSQL (necesitan un servidor externo).
 - Exportación a JSON y a Excel, historial de consultas, favoritos, panel de estadísticas y menú **Sesión**.
 - Pruebas de rendimiento, seguridad y de datos voluminosos.
-- Listado de tablas debajo del esquema en el árbol: en `dev`, `App.abrirConexion` solo agrega los esquemas
-  (para SQLite, el nodo `main`) como hijos de la conexión. La tabla se comprueba con una consulta (DB-SMK-07).
 
 ## Entorno y precondiciones
 
@@ -42,8 +41,13 @@ resultados a CSV. Basada en `pom.xml`, `src/main/java/edu/sisinf/estante/Launche
   ```
 
 - La ruta `/ruta/inexistente/` no existe en la máquina (`ls /ruta/inexistente/` da error).
-- Los casos se ejecutan en orden: DB-SMK-03 a DB-SMK-11 usan la conexión `smoke-sqlite` creada en DB-SMK-03.
-  DB-SMK-09 se ejecuta justo después de abrir la aplicación, antes de conectarse.
+- **Orden de ejecución:** los casos se ejecutan uno tras otro en orden numérico, de DB-SMK-01 a DB-SMK-13,
+  en una misma sesión de la aplicación abierta en DB-SMK-02. DB-SMK-06 a DB-SMK-13, salvo DB-SMK-09, usan la
+  conexión `smoke-sqlite` creada en DB-SMK-03.
+- **DB-SMK-09** es el único caso que reinicia la aplicación: se ejecuta después de DB-SMK-08, cerrando
+  ChuspaDB y volviendo a abrirla con `mvn javafx:run`, y se prueba **antes** de hacer doble clic en ninguna
+  conexión. A continuación, DB-SMK-10 vuelve a conectar `smoke-sqlite`, y DB-SMK-11, DB-SMK-12 y DB-SMK-13
+  siguen sobre esa conexión.
 
 ## Casos de prueba
 
@@ -57,10 +61,11 @@ resultados a CSV. Basada en `pom.xml`, `src/main/java/edu/sisinf/estante/Launche
 | DB-SMK-06 | Válido | Conexión desde el árbol y esquema visible | Conexión `smoke-sqlite` creada en DB-SMK-03 | 1. Hacer doble clic sobre la entrada del árbol que contiene `smoke-sqlite`.<br>2. Esperar a que desaparezca `(conectando...)`.<br>3. Revisar el árbol y la barra de estado. | Bajo esa entrada aparece el nodo `main` y no queda `(conectando...)`. La barra de estado muestra `smoke-sqlite` en lugar de `Sin conexión`. No aparece ningún diálogo `Error de conexión`. |
 | DB-SMK-07 | Válido | Ejecución de `SELECT 1` y de un `SELECT` sobre la tabla | `SELECT 1` y luego `SELECT id, nombre FROM clientes ORDER BY id` | 1. Con `smoke-sqlite` conectada, escribir `SELECT 1` en el editor.<br>2. Pulsar **Ejecutar (Ctrl+Enter)**.<br>3. Reemplazar el texto por `SELECT id, nombre FROM clientes ORDER BY id`.<br>4. Pulsar `Ctrl+Enter`. | Paso 2: la tabla de resultados tiene una columna `1` con una fila de valor `1` y el panel muestra `1 filas (N ms)`. Paso 4: la tabla muestra las filas `1, Ana` y `2, Luis`, el panel muestra `2 filas (N ms)` y el botón **Exportar CSV...** queda habilitado. |
 | DB-SMK-08 | Borde | Ejecutar con el editor vacío | Editor SQL sin texto | 1. Con `smoke-sqlite` conectada, pulsar **Limpiar** en el editor.<br>2. Pulsar **Ejecutar (Ctrl+Enter)**. | Aparece una alerta de error con título `Consulta inválida`, encabezado `La sentencia SQL está vacía` y texto `Ingrese una sentencia SQL válida antes de ejecutar.`. |
-| DB-SMK-09 | Inválido | Ejecutar una consulta sin conexión activa | `SELECT 1`, recién abierta la aplicación y sin doble clic en ninguna conexión | 1. Cerrar y volver a abrir la aplicación con `mvn javafx:run`.<br>2. Sin conectarse, escribir `SELECT 1` en el editor.<br>3. Pulsar **Ejecutar (Ctrl+Enter)**. | Aparece una alerta de error con título `Sin conexión`, encabezado `No existe conexión activa` y texto `Abra una conexión primero`. |
+| DB-SMK-09 | Inválido | Ejecutar una consulta sin conexión activa | `SELECT 1`, recién reabierta la aplicación y sin doble clic en ninguna conexión | 1. Después de DB-SMK-08, cerrar ChuspaDB y volver a abrirla con `mvn javafx:run`.<br>2. Sin hacer doble clic en ninguna conexión, escribir `SELECT 1` en el editor.<br>3. Pulsar **Ejecutar (Ctrl+Enter)**. | Aparece una alerta de error con título `Sin conexión`, encabezado `No existe conexión activa` y texto `Abra una conexión primero`. |
 | DB-SMK-10 | Inválido | Consulta sobre una tabla que no existe | `SELECT * FROM tabla_inexistente` | 1. Conectar `smoke-sqlite` con doble clic sobre su entrada del árbol.<br>2. Escribir `SELECT * FROM tabla_inexistente`.<br>3. Pulsar **Ejecutar (Ctrl+Enter)**. | El panel de resultados muestra un mensaje de error en lugar de `N filas (N ms)`, el botón **Exportar CSV...** queda deshabilitado y la barra de estado muestra un mensaje que contiene `no such table: tabla_inexistente`. La aplicación sigue abierta. |
 | DB-SMK-11 | Válido | Exportación básica a CSV | Resultado de `SELECT id, nombre FROM clientes ORDER BY id`; archivo `/tmp/smoke-clientes.csv` | 1. Ejecutar la consulta de los datos de entrada.<br>2. Pulsar **Exportar CSV...** y elegir **Exportar a CSV...**.<br>3. Guardar como `/tmp/smoke-clientes.csv`.<br>4. En una terminal, ejecutar `cat /tmp/smoke-clientes.csv`. | No aparece ninguna alerta `Error exportando`. La salida del paso 4 es exactamente tres líneas: `id,nombre`, `1,Ana` y `2,Luis`. |
 | DB-SMK-12 | Borde | Cancelar el diálogo de guardado al exportar | Archivo `/tmp/smoke-cancelado.csv` (no se llega a guardar) | 1. Con el resultado de DB-SMK-11 en pantalla, pulsar **Exportar CSV...** → **Exportar a CSV...**.<br>2. Escribir `/tmp/smoke-cancelado.csv` como nombre y pulsar **Cancelar**.<br>3. En una terminal, ejecutar `ls /tmp/smoke-cancelado.csv`. | El diálogo se cierra sin ninguna alerta de error y `ls` responde que el archivo no existe. |
+| DB-SMK-13 | Válido | Visualización de tablas en el árbol | Conexión `smoke-sqlite` conectada en DB-SMK-10; tabla `clientes` creada en las precondiciones | 1. Con `smoke-sqlite` conectada, ubicar en el árbol el nodo `main` que cuelga de su entrada.<br>2. Expandir `main` haciendo clic en su flecha (o doble clic sobre `main`).<br>3. Revisar los nodos que aparecen debajo de `main`. | Debajo de `main` aparece el nodo `clientes`, la única tabla de `/tmp/smoke.db`. En `dev` (94d1d0f) se espera que este caso **falle**: `App.abrirConexion` solo agrega los esquemas como hijos de la conexión y `main` queda sin hijos. Registrarlo como `Falla` y abrir el bug correspondiente. |
 
 ## Plantilla de registro de resultados
 
@@ -80,3 +85,4 @@ Copiar en el informe de ejecución y completar una fila por caso.
 | DB-SMK-10 | | | | |
 | DB-SMK-11 | | | | |
 | DB-SMK-12 | | | | |
+| DB-SMK-13 | | | | |
