@@ -16,7 +16,7 @@ Cada vez que ejecutas una sentencia SQL, ChuspaDB te muestra lo que pasó en dos
 **Requisitos previos**
 
 - Tener ChuspaDB abierto ([capítulo 1](../01-instalacion-y-modo-portable/README.md)) y conocer las zonas de la ventana ([capítulo 2](../02-interfaz-principal-y-paneles/README.md)).
-- Tener una conexión abierta. Los ejemplos usan una base SQLite con los datos de prueba del archivo `examples/datos-prueba.sql` del proyecto (tablas `productos` y `clientes`); consulta el [capítulo 3](../03-gestion-de-conexiones-sqlite/README.md).
+- Tener una conexión abierta a una base SQLite con las tablas `productos` y `clientes` del archivo `examples/datos-prueba.sql` del proyecto; consulta el [capítulo 3](../03-gestion-de-conexiones-sqlite/README.md).
 - Saber escribir y ejecutar una consulta `SELECT` ([capítulo 6](../06-editor-sql-y-consultas-select/README.md)).
 
 ## Explicación detallada paso a paso
@@ -32,6 +32,8 @@ El visor ocupa la parte inferior de la zona central, justo debajo del editor SQL
    - Los botones **Anterior** y **Siguiente**, con el indicador `Página X de Y` entre ambos.
 2. **La tabla de resultados**, que ocupa el resto del espacio.
 
+Si la ventana es estrecha, la barra superior del visor se recoge: sus elementos dejan de verse y a la derecha solo queda el botón `»`. Haz clic en `»` para ver los elementos ocultos, o maximiza la ventana para verlos siempre. Así aparece la barra en las capturas de este capítulo.
+
 ### 2. Ejecutar una consulta y leer la tabla
 
 1. Escribe tu consulta en el editor SQL.
@@ -39,7 +41,7 @@ El visor ocupa la parte inferior de la zona central, justo debajo del editor SQL
 3. Cuando la consulta termina, la tabla se llena así:
    - Cada **columna** lleva como título el nombre de la columna devuelta por la consulta. Si usas un alias (`AS precio_final`), verás el alias.
    - Cada **fila** es un registro devuelto por la base de datos, en el orden en que la base de datos lo entregó.
-4. La línea de estado muestra cuántas filas se obtuvieron y cuánto tardó la consulta, por ejemplo: `5 filas (3 ms)`.
+4. La línea de estado muestra cuántas filas se obtuvieron y cuánto tardó la consulta, con el formato `N filas (T ms)`: `N` es el número de filas y `T` el tiempo en milisegundos.
 
 La barra de estado de la parte inferior de la ventana también refleja el tiempo y el número de filas de la última ejecución.
 
@@ -47,10 +49,12 @@ La barra de estado de la parte inferior de la ventana también refleja el tiempo
 
 | Sentencia que ejecutas | Qué muestra la tabla | Qué dice la línea de estado | Botón Exportar |
 | --- | --- | --- | --- |
-| `SELECT` con resultados | Columnas y filas | `N filas (X ms)` | Activo |
-| `SELECT` sin resultados | Solo los encabezados de columna | `0 filas (X ms)` | Activo |
-| `INSERT`, `UPDATE`, `DELETE`, `CREATE`, etc. | La tabla queda vacía, sin columnas | `N filas afectadas (X ms)` | Desactivado |
-| Una sentencia con error | La tabla queda vacía | El mensaje de error | Desactivado |
+| `SELECT` con resultados | Columnas y filas | `N filas (T ms)` | Activo |
+| `SELECT` sin resultados | Los encabezados de columna y el mensaje «Tabla sin contenido» | `0 filas (T ms)` | Activo |
+| `INSERT`, `UPDATE`, `DELETE`, `CREATE`, etc. | La tabla queda vacía, sin columnas, con el mensaje «Tabla sin columnas» | `N filas afectadas (T ms)` | Desactivado |
+| Una sentencia con error | La tabla queda vacía, con el mensaje «Tabla sin columnas» | El mensaje de error | Desactivado |
+
+Los mensajes «Tabla sin contenido» y «Tabla sin columnas» son los que muestra un sistema en español; con otro idioma, el texto cambia.
 
 ### 3. Reconocer los valores `NULL`
 
@@ -93,8 +97,8 @@ Cambiar de página no vuelve a ejecutar la consulta: los datos ya están cargado
 
 Cuando un `SELECT` es correcto pero ningún registro cumple las condiciones:
 
-- La tabla muestra **los encabezados de las columnas**, sin filas, con un mensaje en el centro que indica que no hay contenido (el texto exacto depende del idioma de tu sistema).
-- La línea de estado dice `0 filas (X ms)`.
+- La tabla muestra **los encabezados de las columnas**, sin filas, con el mensaje «Tabla sin contenido» en el centro.
+- La línea de estado dice `0 filas (T ms)`.
 - El indicador de página muestra `Página 1 de 1` y ambos botones de navegación quedan desactivados.
 
 Esto **no es un error**: la consulta se ejecutó bien y cuenta como exitosa en las estadísticas. Si esperabas resultados, revisa las condiciones del `WHERE` (consulta la sección de errores frecuentes).
@@ -124,11 +128,11 @@ Lo que **no** se cuenta en las estadísticas:
 
 ## Ejemplos completos de principio a fin
 
-Antes de empezar, abre una conexión SQLite a una base de datos en la que hayas cargado `examples/datos-prueba.sql`. Ese script crea la tabla `productos` (5 productos) y la tabla `clientes` (5 clientes). Los tiempos en milisegundos que veas pueden ser distintos a los de las capturas, según tu equipo.
+Los dos ejemplos forman una sola sesión: abre ChuspaDB, conéctate a tu base SQLite y ejecútalos seguidos, sin limpiar las estadísticas. Las capturas se tomaron así, con la ventana sin maximizar, por eso la barra superior del visor aparece recogida en el botón `»`. Los tiempos dependen de tu equipo, así que tus milisegundos pueden ser distintos.
 
 ### Ejemplo 1: encontrar clientes con datos incompletos (valores `NULL`)
 
-**Datos de entrada:** la tabla `clientes` con sus 5 registros, a la que añadirás un cliente sin email ni fecha de registro.
+**Datos de entrada:** la tabla `clientes`, creada vacía con la sentencia `CREATE TABLE clientes` de `examples/datos-prueba.sql`. Las estadísticas empiezan en `0` porque la aplicación se acaba de abrir.
 
 1. En el editor SQL, escribe y ejecuta con `Ctrl` + `Enter`:
 
@@ -137,7 +141,7 @@ Antes de empezar, abre una conexión SQLite a una base de datos en la que hayas 
    VALUES (6, 'Jorge Quispe', NULL, NULL);
    ```
 
-   La tabla queda vacía y la línea de estado dice `1 filas afectadas (X ms)`.
+   La tabla queda vacía, con el mensaje «Tabla sin columnas», y la línea de estado indica `1 filas afectadas`.
 
 2. Borra el editor y ejecuta:
 
@@ -145,54 +149,66 @@ Antes de empezar, abre una conexión SQLite a una base de datos en la que hayas 
    SELECT * FROM clientes ORDER BY id;
    ```
 
-3. **Resultado obtenido:** la línea de estado muestra `6 filas (X ms)`. La tabla tiene las columnas `id`, `nombre`, `email` y `fecha_registro`. Las filas 1 a 5 tienen todos sus datos; en la fila 6 (`Jorge Quispe`) las celdas de `email` y `fecha_registro` aparecen **en blanco**, porque contienen `NULL`.
+3. Haz clic en el encabezado `nombre` para ordenar por esa columna.
 
-   ![Tabla de resultados de la consulta SELECT sobre clientes, con seis filas; en la última fila, Jorge Quispe, las celdas de email y fecha_registro aparecen en blanco porque contienen NULL](./captura-01-tabla-con-valores-null.png)
+4. **Resultado obtenido:** la tabla tiene las columnas `id`, `nombre`, `email` y `fecha_registro` y una sola fila, la de `Jorge Quispe`. Sus celdas de `email` y `fecha_registro` aparecen **en blanco**, porque contienen `NULL`.
 
-   En la captura se ve la barra superior del visor con `6 filas (X ms)`, el botón **Exportar CSV...** activo, `Filas por página:` en `50` e indicador `Página 1 de 1`. En la tabla, la última fila muestra el `id` 6 y el nombre `Jorge Quispe`, y sus dos últimas celdas están vacías.
+   ![Ventana de ChuspaDB con la consulta SELECT * FROM clientes ORDER BY id en el editor; la tabla de resultados muestra una fila con id 6 y nombre Jorge Quispe, y las celdas de email y fecha_registro están en blanco porque contienen NULL; a la derecha, el panel de estadísticas indica 2 queries, 2 exitosas, 0 fallidas, 57 ms de promedio y máximo de 1 fila](./captura-01-tabla-con-valores-null.png)
 
-### Ejemplo 2: una búsqueda sin resultados y su efecto en las estadísticas
+   En la captura se ve:
 
-**Datos de entrada:** la tabla `productos`, cuyo producto más caro es `Laptop Ultraligera` a `899.99`.
+   - En el editor, la consulta `SELECT * FROM clientes ORDER BY id;`.
+   - En la tabla, la fila `6 | Jorge Quispe` seleccionada, con las celdas de `email` y `fecha_registro` vacías. El encabezado `nombre` muestra la flecha de ordenamiento.
+   - La barra superior del visor recogida en el botón `»`.
+   - En el panel **Estadísticas de la sesión**: **Total de queries:** `2` (el `INSERT` y el `SELECT`), **Queries exitosas:** `2`, **Queries fallidas:** `0`, **Tiempo promedio (ms):** `57 ms` y **Máximo de filas retornadas:** `1`, porque el `INSERT` afectó 1 fila y el `SELECT` devolvió 1 fila.
 
-1. Abre el menú **Sesión** y elige **Limpiar estadísticas**. Todas las métricas del panel derecho quedan en `0`.
-2. Ejecuta:
+5. Para confirmar que esas celdas son `NULL` y no texto vacío, ejecuta:
 
    ```sql
-   SELECT * FROM productos;
+   SELECT id, nombre, IFNULL(email, '(sin email)') AS email
+   FROM clientes
+   WHERE email IS NULL;
    ```
 
-   **Resultado:** `5 filas (X ms)`, con las columnas `id`, `nombre`, `precio` y `stock`.
+   **Resultado:** la línea de estado indica `1 filas` y la tabla muestra `6 | Jorge Quispe | (sin email)`.
 
-4. Ejecuta una consulta con un error intencional (el nombre de la tabla está mal escrito):
+### Ejemplo 2: una búsqueda sin resultados, un error y su efecto en las estadísticas
+
+**Datos de entrada:** la tabla `productos` de `examples/datos-prueba.sql`, en la misma sesión del ejemplo 1.
+
+1. Ejecuta una búsqueda que no encuentra nada:
+
+   ```sql
+   SELECT * FROM productos WHERE precio > 1000;
+   ```
+
+2. **Resultado obtenido:** la tabla muestra solo los encabezados `id`, `nombre`, `precio` y `stock`, sin filas, con el mensaje «Tabla sin contenido» en el centro. La línea de estado indica `0 filas`. No hay ningún mensaje de error: la consulta es correcta y cuenta como exitosa.
+
+   ![Ventana de ChuspaDB con la consulta SELECT * FROM productos WHERE precio > 1000 en el editor; la tabla muestra los encabezados id, nombre, precio y stock con el mensaje Tabla sin contenido; el panel de estadísticas indica 5 queries, 5 exitosas, 0 fallidas, 23 ms de promedio y máximo de 1 fila](./captura-02-consulta-sin-filas.png)
+
+   En la captura se ve la consulta en el editor, la tabla con sus cuatro encabezados y el mensaje «Tabla sin contenido». El panel de estadísticas indica **Total de queries:** `5`, **Queries exitosas:** `5`, **Queries fallidas:** `0`, **Tiempo promedio (ms):** `23 ms` y **Máximo de filas retornadas:** `1`. Antes de esta búsqueda, en la sesión de la captura ya se habían ejecutado cuatro consultas correctas (las del ejemplo 1 y una consulta de comprobación), y ninguna devolvió más de 1 fila.
+
+3. Ejecuta una consulta con un error intencional (el nombre de la tabla está mal escrito, le falta la «s»):
 
    ```sql
    SELECT * FROM producto;
    ```
 
-   **Resultado:** la tabla queda vacía y la línea de estado muestra el mensaje de error de SQLite, que indica que no existe la tabla `producto`.
+4. **Resultado obtenido:** SQLite responde que la tabla `producto` no existe. La línea de estado muestra ese mensaje de error, y la tabla queda vacía, sin columnas, con el mensaje «Tabla sin columnas».
 
-5. Ejecuta una actualización:
+   ![Ventana de ChuspaDB después de ejecutar la consulta errónea SELECT * FROM producto; la tabla de resultados está vacía con el mensaje Tabla sin columnas; el panel de estadísticas indica 7 queries, 6 exitosas, 1 fallida, 17 ms de promedio y máximo de 1 fila](./captura-03-panel-estadisticas.png)
 
-   ```sql
-   UPDATE productos SET stock = stock + 1 WHERE stock < 10;
-   ```
+   En la captura se ve la consulta `SELECT * FROM producto;` en el editor, la tabla vacía con el mensaje «Tabla sin columnas» y el panel **Estadísticas de la sesión** con estos valores:
 
-   **Resultado:** `2 filas afectadas (X ms)`, porque solo `Monitor 24 Pulgadas` (stock 7) y `Laptop Ultraligera` (stock 3) tienen menos de 10 unidades. Como la sentencia tiene `WHERE`, no aparece el diálogo de confirmación.
-
-6. **Resultado final en el panel Estadísticas de la sesión:**
-
-   | Métrica | Valor | Por qué |
+   | Métrica | Valor en la captura | Por qué |
    | --- | --- | --- |
-   | Total de queries: | `4` | Se ejecutaron 4 sentencias. |
-   | Queries exitosas: | `3` | Los dos `SELECT` (incluido el de 0 filas) y el `UPDATE`. |
-   | Queries fallidas: | `1` | El `SELECT` sobre la tabla inexistente. |
-   | Tiempo promedio (ms): | Tiempos sumados ÷ 4 | La consulta fallida suma `0 ms`. |
-   | Máximo de filas retornadas: | `5` | El primer `SELECT` devolvió 5 filas, más que las 2 afectadas por el `UPDATE`. |
+   | Total de queries: | `7` | Todas las ejecuciones de la sesión, correctas y fallidas. |
+   | Queries exitosas: | `6` | Las cinco de la captura anterior y una consulta correcta más ejecutada antes del error. |
+   | Queries fallidas: | `1` | El `SELECT` sobre la tabla inexistente `producto`. |
+   | Tiempo promedio (ms): | `17 ms` | Bajó desde `23 ms` porque la consulta fallida se cuenta con `0 ms`. |
+   | Máximo de filas retornadas: | `1` | Ninguna ejecución de la sesión devolvió ni afectó más de 1 fila. |
 
-   ![Panel Estadísticas de la sesión después de cuatro ejecuciones: total de queries 4, queries exitosas 3, queries fallidas 1, tiempo promedio en milisegundos y máximo de filas retornadas 5](./captura-03-panel-estadisticas.png)
-
-   En la captura se ve el panel de la columna derecha con el título **Estadísticas de la sesión** y las cinco métricas con los valores de la tabla anterior.
+   Para empezar una medición desde cero, usa **Sesión → Limpiar estadísticas** antes de ejecutar tus consultas.
 
 ## Errores frecuentes y consejos prácticos
 
@@ -202,6 +218,7 @@ Antes de empezar, abre una conexión SQLite a una base de datos en la que hayas 
 | Ordené por una columna y el orden «no es completo». | El clic en el encabezado solo ordena la página visible. | Usa `ORDER BY` en la consulta para ordenar todo el resultado, o aumenta **Filas por página:** a `500`. |
 | El orden alfabético pone las mayúsculas o las palabras con tilde en lugares raros. | La tabla compara los textos carácter por carácter. | Ordena desde la consulta, por ejemplo `ORDER BY LOWER(nombre)`. |
 | La consulta devuelve `0 filas` y creo que hay datos. | Las condiciones del `WHERE` no coinciden con ningún registro (mayúsculas, espacios, formato de fecha, conexión equivocada). | Revisa la conexión activa en la barra de estado, quita condiciones una a una y prueba con `LIKE '%texto%'`. |
+| No veo la línea de estado, el botón **Exportar CSV...** ni la paginación. | La ventana es estrecha y la barra superior del visor se recogió en el botón `»`. | Haz clic en `»` o maximiza la ventana. |
 | El botón **Exportar CSV...** está desactivado. | La última sentencia fue un `INSERT`/`UPDATE`/`DELETE` o terminó con error. | Ejecuta un `SELECT` correcto; el botón se activa en cuanto hay filas o encabezados que exportar. |
 | No veo el menú de exportación al pulsar el botón. | El menú puede abrirse cerca de la esquina superior izquierda de la ventana. | Busca el menú en esa esquina o haz clic derecho sobre el botón. |
 | Las **Queries fallidas:** suben aunque no ejecuté nada mal. | También se cuentan como fallidas: ejecutar con el editor vacío, ejecutar sin conexión y no poder abrir una conexión. | Abre la conexión antes de ejecutar y usa **Sesión → Limpiar estadísticas** para empezar una medición limpia. |
