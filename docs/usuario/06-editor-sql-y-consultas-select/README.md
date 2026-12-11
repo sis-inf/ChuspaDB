@@ -10,7 +10,7 @@ El editor SQL es la zona donde escribes tus consultas y las ejecutas. En este ca
 - Leer el tiempo y el número de filas en la barra de estado.
 - Entender los mensajes de error de sintaxis.
 
-**Requisitos previos:** tener ChuspaDB abierto y una conexión abierta. Para abrirla, haz doble clic sobre ella en el árbol de conexiones de la izquierda; cuando esté activa, la barra del editor y la barra de estado muestran su nombre en lugar de `Sin conexión`.
+**Requisitos previos:** tener ChuspaDB abierto y una conexión abierta. Para abrirla, haz doble clic sobre ella en el árbol de conexiones de la izquierda; cuando esté activa, la barra del editor y la barra de estado muestran su nombre en lugar de `Sin conexión`. Para reproducir los ejemplos del capítulo, primero sigue la sección [Preparar los datos de los ejemplos](#preparar-los-datos-de-los-ejemplos).
 
 ## 2. Explicación paso a paso
 
@@ -80,7 +80,100 @@ La barra de estado puede conservar el tiempo y las filas de la consulta anterior
 
 ## 3. Ejemplos completos
 
-Los ejemplos usan una base de datos de una tienda (`tienda.db`) con las tablas `clientes`, `productos` y `pedidos`, abierta con una conexión llamada `Tienda QA`.
+### Preparar los datos de los ejemplos
+
+Los ejemplos usan una base de datos SQLite de una tienda con tres tablas: `clientes`, `productos` y `pedidos`. Para reproducirlos paso a paso:
+
+**Paso 1. Crea el archivo de la base de datos.** Guarda el siguiente script con un editor de texto con el nombre `tienda.sql`:
+
+```sql
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE clientes (
+    id_cliente      INTEGER PRIMARY KEY,
+    nombre          TEXT NOT NULL,
+    email           TEXT,
+    ciudad          TEXT,
+    fecha_registro  TEXT NOT NULL
+);
+
+CREATE TABLE productos (
+    id_producto  INTEGER PRIMARY KEY,
+    nombre       TEXT NOT NULL,
+    precio       REAL NOT NULL,
+    stock        INTEGER NOT NULL DEFAULT 0,
+    descripcion  TEXT
+);
+
+CREATE TABLE pedidos (
+    id_pedido      INTEGER PRIMARY KEY,
+    id_cliente     INTEGER NOT NULL,
+    id_producto    INTEGER NOT NULL,
+    cantidad       INTEGER NOT NULL,
+    fecha_pedido   TEXT NOT NULL,
+    fecha_entrega  TEXT,
+    total          REAL NOT NULL,
+    FOREIGN KEY (id_cliente)  REFERENCES clientes(id_cliente),
+    FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+);
+
+INSERT INTO clientes (id_cliente, nombre, email, ciudad, fecha_registro) VALUES
+ (1, 'José Pérez Núñez',      'jose.perez@example.com',    'Oruro',      '2026-01-15'),
+ (2, 'María Ángeles Quispe',  'maria.quispe@example.com',  'La Paz',     '2026-02-03'),
+ (3, 'Ñusta Condori',         NULL,                        'Cochabamba', '2026-03-21'),
+ (4, 'Cooperativa El Cóndor', 'contacto@elcondor.example', 'Potosí',     '2026-04-30');
+
+INSERT INTO productos (id_producto, nombre, precio, stock, descripcion) VALUES
+ (1, 'Martillo de carpintería',  45.50,  20, 'Mango de madera'),
+ (2, 'Destornillador Phillips',  12.00, 100, NULL),
+ (3, 'Cinta métrica 5 m',        18.75,   0, 'Sin stock temporal'),
+ (4, 'Alicate universal',        32.90,  15, NULL);
+
+INSERT INTO pedidos (id_pedido, id_cliente, id_producto, cantidad, fecha_pedido, fecha_entrega, total) VALUES
+ (1, 1, 1,  2, '2026-05-02', '2026-05-05',  91.00),
+ (2, 1, 2,  5, '2026-05-10', NULL,          60.00),
+ (3, 2, 4,  1, '2026-06-01', '2026-06-03',  32.90),
+ (4, 3, 3,  3, '2026-06-15', NULL,          56.25),
+ (5, 4, 1, 10, '2026-07-01', '2026-07-08', 455.00);
+```
+
+Luego, en una terminal, ejecuta (en la misma carpeta donde guardaste `tienda.sql`):
+
+```bash
+sqlite3 tienda.db < tienda.sql
+sqlite3 tienda.db "SELECT COUNT(*) FROM clientes; SELECT COUNT(*) FROM pedidos;"
+```
+
+La segunda orden debe mostrar `4` y `5`. Si no tienes la herramienta `sqlite3`, puedes abrir `tienda.sql` y ejecutarlo en un programa como DB Browser for SQLite, guardando la base como `tienda.db`.
+
+**Paso 2. Crea la conexión en ChuspaDB.** Con ChuspaDB abierto, usa **Archivo → Nueva conexión...** (o el botón `+` del árbol), con estos datos:
+
+| Campo | Valor |
+|---|---|
+| Nombre | `Tienda QA` |
+| Motor | `SQLITE` |
+| Base de datos | ruta completa de tu `tienda.db`, por ejemplo `/home/usuario/tienda.db` |
+
+Pulsa **Guardar**. Si en tu versión aparece el mensaje "No se pudo abrir el diálogo", puedes crear la conexión a mano: cierra ChuspaDB, abre (o crea) el archivo `conexiones.json` en la carpeta `.chuspadb` de tu carpeta de usuario y escribe lo siguiente, cambiando `basedatos` por la ruta real de tu `tienda.db`. Si el archivo ya tenía conexiones, agrega solo el objeto nuevo dentro de la lista, separado por una coma:
+
+```json
+[
+  {
+    "id": "11111111-1111-1111-1111-111111111111",
+    "nombre": "Tienda QA",
+    "host": null,
+    "puerto": null,
+    "basedatos": "/home/usuario/tienda.db",
+    "usuario": null,
+    "password": null,
+    "tipoMotor": "SQLITE",
+    "usarSSL": false,
+    "etiquetas": []
+  }
+]
+```
+
+**Paso 3. Abre la conexión.** Abre ChuspaDB y haz doble clic sobre el nodo `Conexion{id=...}` del árbol. La barra del editor y la barra de estado pasan de `Sin conexión` a `Tienda QA`.
 
 ### Ejemplo 1: SELECT simple
 
@@ -94,7 +187,7 @@ Los ejemplos usan una base de datos de una tienda (`tienda.db`) con las tablas `
 
 2. Pulsa **Ejecutar (Ctrl+Enter)**.
 
-**Resultado esperados:** una tabla con 2 columnas (`nombre`, `ciudad`) y 4 filas:
+**Resultado esperado:** una tabla con 2 columnas (`nombre`, `ciudad`) y 4 filas:
 
 | nombre | ciudad |
 |---|---|
