@@ -26,23 +26,23 @@ La evaluación comprende las siguientes nueve vistas:
 
 
 
-1\. `VentanaPrincipal.fxml`
+1. `VentanaPrincipal.fxml`
 
-2\. `DialogoNuevaConexion.fxml`
+2. `DialogoNuevaConexion.fxml`
 
-3\. `PanelArbolConexiones.fxml`
+3. `PanelArbolConexiones.fxml`
 
-4\. `PanelEditorSQL.fxml`
+4. `PanelEditorSQL.fxml`
 
-5\. `PanelResultadoQuery.fxml`
+5. `PanelResultadoQuery.fxml`
 
-6\. `PanelHistorial.fxml`
+6. `PanelHistorial.fxml`
 
-7\. `PanelEstadisticas.fxml`
+7. `PanelEstadisticas.fxml`
 
-8\. `PanelInfoTabla.fxml`
+8. `PanelInfoTabla.fxml`
 
-9\. `BarraEstado.fxml`
+9. `BarraEstado.fxml`
 
 
 
@@ -82,11 +82,11 @@ La evaluación es estática. No se afirma haber realizado pruebas con usuarios n
 
 
 
-\*\*Descripción:\*\* El sistema debe mantener informado al usuario sobre lo que está ocurriendo mediante retroalimentación adecuada y oportuna.
+**Descripción:** El sistema debe mantener informado al usuario sobre lo que está ocurriendo mediante retroalimentación adecuada y oportuna.
 
 
 
-\*\*Vistas relacionadas:\*\*
+**Vistas relacionadas:**
 
 - `DialogoNuevaConexion.fxml`
 
@@ -98,7 +98,7 @@ La evaluación es estática. No se afirma haber realizado pruebas con usuarios n
 
 
 
-\*\*Hallazgo H1-01 — Severidad 2: Retroalimentación distribuida entre diferentes componentes.\*\*
+**Hallazgo H1-01 — Severidad 2: Retroalimentación distribuida entre diferentes componentes.**
 
 
 
@@ -110,7 +110,7 @@ Aunque existen mecanismos de retroalimentación, la información de una misma op
 
 
 
-\*\*Recomendación:\*\*
+**Recomendación:**
 
 - Mantener un mensaje principal y consistente para cada operación.
 
@@ -124,11 +124,11 @@ Aunque existen mecanismos de retroalimentación, la información de una misma op
 
 
 
-\*\*Descripción:\*\* El sistema debe utilizar conceptos, palabras y convenciones familiares para los usuarios.
+**Descripción:** El sistema debe utilizar conceptos, palabras y convenciones familiares para los usuarios.
 
 
 
-\*\*Vistas relacionadas:\*\*
+**Vistas relacionadas:**
 
 - `DialogoNuevaConexion.fxml`
 
@@ -140,7 +140,7 @@ Aunque existen mecanismos de retroalimentación, la información de una misma op
 
 
 
-\*\*Hallazgo H2-01 — Severidad 2: Mezcla de terminología en español e inglés.\*\*
+**Hallazgo H2-01 — Severidad 2: Mezcla de terminología en español e inglés.**
 
 
 
@@ -152,7 +152,7 @@ Esta inconsistencia puede dificultar la comprensión de los estudiantes que toda
 
 
 
-\*\*Recomendación:\*\*
+**Recomendación:**
 
 - Utilizar etiquetas uniformes en español.
 
@@ -170,11 +170,11 @@ Esta inconsistencia puede dificultar la comprensión de los estudiantes que toda
 
 
 
-\*\*Descripción:\*\* Los usuarios deben poder cancelar acciones y recuperarse fácilmente de operaciones no deseadas.
+**Descripción:** Los usuarios deben poder cancelar acciones y recuperarse fácilmente de operaciones no deseadas.
 
 
 
-\*\*Vistas relacionadas:\*\*
+**Vistas relacionadas:**
 
 - `DialogoNuevaConexion.fxml`
 
@@ -186,7 +186,7 @@ Esta inconsistencia puede dificultar la comprensión de los estudiantes que toda
 
 
 
-\*\*Hallazgo H3-01 — Severidad 2: Operaciones de limpieza sin mecanismo de recuperación visible.\*\*
+**Hallazgo H3-01 — Severidad 2: Operaciones de limpieza sin mecanismo de recuperación visible.**
 
 
 
@@ -198,7 +198,7 @@ La pérdida accidental de una consulta escrita o del historial puede generar inc
 
 
 
-\*\*Recomendación:\*\*
+**Recomendación:**
 
 - Incorporar confirmación antes de limpiar el historial.
 
@@ -212,11 +212,11 @@ La pérdida accidental de una consulta escrita o del historial puede generar inc
 
 
 
-\*\*Descripción:\*\* Los elementos y acciones similares deben mantener una presentación y un comportamiento coherentes.
+**Descripción:** Los elementos y acciones similares deben mantener una presentación y un comportamiento coherentes.
 
 
 
-\*\*Vistas relacionadas:\*\*
+**Vistas relacionadas:**
 
 - `PanelArbolConexiones.fxml`
 
@@ -228,7 +228,7 @@ La pérdida accidental de una consulta escrita o del historial puede generar inc
 
 
 
-\*\*Hallazgo H4-01 — Severidad 2: Inconsistencia en la presentación de controles y etiquetas.\*\*
+**Hallazgo H4-01 — Severidad 2: Inconsistencia en la presentación de controles y etiquetas.**
 
 
 
@@ -240,7 +240,7 @@ También existen diferencias terminológicas entre los campos de conexión y las
 
 
 
-\*\*Recomendación:\*\*
+**Recomendación:**
 
 - Mantener criterios uniformes para nombrar acciones.
 
@@ -254,11 +254,11 @@ También existen diferencias terminológicas entre los campos de conexión y las
 
 
 
-\*\*Descripción:\*\* Es preferible prevenir los problemas antes de que ocurran que mostrar mensajes después de que el usuario cometa un error.
+**Descripción:** Es preferible prevenir los problemas antes de que ocurran que mostrar mensajes después de que el usuario cometa un error.
 
 
 
-\*\*Vistas relacionadas:\*\*
+**Vistas relacionadas:**
 
 - `DialogoNuevaConexion.fxml`
 
@@ -268,7 +268,7 @@ También existen diferencias terminológicas entre los campos de conexión y las
 
 
 
-\*\*Hallazgo H5-01 — Severidad 4: Incompatibilidad entre el diálogo FXML y su controlador.\*\*
+**Hallazgo H5-01 — Severidad 4: Incompatibilidad entre el diálogo FXML y su controlador.**
 
 
 
@@ -284,7 +284,7 @@ Esto puede impedir que el diálogo de creación de conexiones se abra correctame
 
 
 
-\*\*Recomendación:\*\*
+**Recomendación:**
 
 - Incorporar el `CheckBox` correspondiente al FXML con `fx:id="checkBoxSSL"`.
 
@@ -296,7 +296,7 @@ Esto puede impedir que el diálogo de creación de conexiones se abra correctame
 
 
 
-\*\*Hallazgo H5-02 — Severidad 1: Acciones destructivas requieren una señal clara.\*\*
+**Hallazgo H5-02 — Severidad 1: Acciones destructivas requieren una señal clara.**
 
 
 
@@ -304,7 +304,7 @@ El controlador del editor contempla una confirmación para consultas destructiva
 
 
 
-\*\*Recomendación:\*\*
+**Recomendación:**
 
 - Mantener la confirmación de operaciones destructivas.
 
@@ -318,11 +318,11 @@ El controlador del editor contempla una confirmación para consultas destructiva
 
 
 
-\*\*Descripción:\*\* El usuario no debería tener que recordar información de una pantalla para utilizar correctamente otra.
+**Descripción:** El usuario no debería tener que recordar información de una pantalla para utilizar correctamente otra.
 
 
 
-\*\*Vistas relacionadas:\*\*
+**Vistas relacionadas:**
 
 - `PanelArbolConexiones.fxml`
 
@@ -334,7 +334,7 @@ El controlador del editor contempla una confirmación para consultas destructiva
 
 
 
-\*\*Hallazgo H6-01 — Severidad 2: Botones de acciones del árbol sin descripción textual.\*\*
+**Hallazgo H6-01 — Severidad 2: Botones de acciones del árbol sin descripción textual.**
 
 
 
@@ -342,7 +342,7 @@ Los botones de nueva conexión, refrescar y eliminar se identifican mediante sí
 
 
 
-\*\*Recomendación:\*\*
+**Recomendación:**
 
 - Añadir `tooltip` descriptivos.
 
@@ -352,7 +352,7 @@ Los botones de nueva conexión, refrescar y eliminar se identifican mediante sí
 
 
 
-\*\*Hallazgo H6-02 — Severidad 1: Información contextual insuficiente en tablas.\*\*
+**Hallazgo H6-02 — Severidad 1: Información contextual insuficiente en tablas.**
 
 
 
@@ -360,7 +360,7 @@ La vista de información de tablas presenta las columnas Nombre, Tipo, Nullable 
 
 
 
-\*\*Recomendación:\*\*
+**Recomendación:**
 
 - Utilizar encabezados descriptivos en español.
 
@@ -374,11 +374,11 @@ La vista de información de tablas presenta las columnas Nombre, Tipo, Nullable 
 
 
 
-\*\*Descripción:\*\* El sistema debe ofrecer mecanismos que permitan realizar tareas frecuentes de forma eficiente, tanto para principiantes como para usuarios experimentados.
+**Descripción:** El sistema debe ofrecer mecanismos que permitan realizar tareas frecuentes de forma eficiente, tanto para principiantes como para usuarios experimentados.
 
 
 
-\*\*Vistas relacionadas:\*\*
+**Vistas relacionadas:**
 
 - `PanelEditorSQL.fxml`
 
@@ -388,7 +388,7 @@ La vista de información de tablas presenta las columnas Nombre, Tipo, Nullable 
 
 
 
-\*\*Hallazgo H7-01 — Severidad 1: Funcionalidades eficientes poco visibles.\*\*
+**Hallazgo H7-01 — Severidad 1: Funcionalidades eficientes poco visibles.**
 
 
 
@@ -396,7 +396,7 @@ El editor SQL permite ejecutar consultas mediante `Ctrl+Enter`, y el controlador
 
 
 
-\*\*Recomendación:\*\*
+**Recomendación:**
 
 - Mantener visible el atajo de teclado en el botón de ejecución.
 
@@ -412,11 +412,11 @@ El editor SQL permite ejecutar consultas mediante `Ctrl+Enter`, y el controlador
 
 
 
-\*\*Descripción:\*\* La interfaz debe mostrar únicamente información relevante y evitar elementos innecesarios que distraigan al usuario.
+**Descripción:** La interfaz debe mostrar únicamente información relevante y evitar elementos innecesarios que distraigan al usuario.
 
 
 
-\*\*Vistas relacionadas:\*\*
+**Vistas relacionadas:**
 
 - `VentanaPrincipal.fxml`
 
@@ -428,7 +428,7 @@ El editor SQL permite ejecutar consultas mediante `Ctrl+Enter`, y el controlador
 
 
 
-\*\*Hallazgo H8-01 — Severidad 1: Distribución de información que puede competir por la atención.\*\*
+**Hallazgo H8-01 — Severidad 1: Distribución de información que puede competir por la atención.**
 
 
 
@@ -436,7 +436,7 @@ La ventana principal organiza el árbol de conexiones, el editor, los resultados
 
 
 
-\*\*Recomendación:\*\*
+**Recomendación:**
 
 - Priorizar el espacio del editor SQL y de los resultados.
 
@@ -452,11 +452,11 @@ La ventana principal organiza el árbol de conexiones, el editor, los resultados
 
 
 
-\*\*Descripción:\*\* Los mensajes de error deben expresarse en lenguaje comprensible, identificar el problema y proponer una solución.
+**Descripción:** Los mensajes de error deben expresarse en lenguaje comprensible, identificar el problema y proponer una solución.
 
 
 
-\*\*Vistas relacionadas:\*\*
+**Vistas relacionadas:**
 
 - `DialogoNuevaConexion.fxml`
 
@@ -470,7 +470,7 @@ La ventana principal organiza el árbol de conexiones, el editor, los resultados
 
 
 
-\*\*Hallazgo H9-01 — Severidad 2: Algunos errores pueden presentar información técnica difícil de interpretar.\*\*
+**Hallazgo H9-01 — Severidad 2: Algunos errores pueden presentar información técnica difícil de interpretar.**
 
 
 
@@ -482,7 +482,7 @@ Esta información es útil para diagnóstico técnico, pero puede resultar insuf
 
 
 
-\*\*Recomendación:\*\*
+**Recomendación:**
 
 - Presentar primero una descripción sencilla del error.
 
@@ -498,11 +498,11 @@ Esta información es útil para diagnóstico técnico, pero puede resultar insuf
 
 
 
-\*\*Descripción:\*\* Cuando sea necesario, el sistema debe proporcionar documentación y asistencia contextual para que el usuario pueda completar sus tareas.
+**Descripción:** Cuando sea necesario, el sistema debe proporcionar documentación y asistencia contextual para que el usuario pueda completar sus tareas.
 
 
 
-\*\*Vistas relacionadas:\*\*
+**Vistas relacionadas:**
 
 - `VentanaPrincipal.fxml`
 
@@ -514,7 +514,7 @@ Esta información es útil para diagnóstico técnico, pero puede resultar insuf
 
 
 
-\*\*Hallazgo H10-01 — Severidad 2: Ayuda contextual limitada en las vistas.\*\*
+**Hallazgo H10-01 — Severidad 2: Ayuda contextual limitada en las vistas.**
 
 
 
@@ -522,7 +522,7 @@ La ventana principal dispone de un menú `Ayuda` con la opción `Acerca de`, per
 
 
 
-\*\*Recomendación:\*\*
+**Recomendación:**
 
 - Incorporar una guía breve para configurar conexiones.
 
@@ -596,11 +596,11 @@ Se priorizan los siguientes problemas considerando su severidad y el impacto que
 
 
 
-1\. Corregir la incompatibilidad del `CheckBox` SSL entre FXML y controlador.
+1. Corregir la incompatibilidad del `CheckBox` SSL entre FXML y controlador.
 
-2\. Incorporar pruebas automatizadas que verifiquen la carga de las nueve vistas.
+2. Incorporar pruebas automatizadas que verifiquen la carga de las nueve vistas.
 
-3\. Mejorar los mensajes de error para que incluyan una explicación y una posible solución.
+3. Mejorar los mensajes de error para que incluyan una explicación y una posible solución.
 
 
 
@@ -608,11 +608,11 @@ Se priorizan los siguientes problemas considerando su severidad y el impacto que
 
 
 
-4\. Incorporar descripciones accesibles y tooltips a los botones representados mediante símbolos.
+4. Incorporar descripciones accesibles y tooltips a los botones representados mediante símbolos.
 
-5\. Unificar las etiquetas y la terminología de la interfaz.
+5. Unificar las etiquetas y la terminología de la interfaz.
 
-6\. Mejorar la recuperación de consultas y la protección frente a acciones de limpieza accidentales.
+6. Mejorar la recuperación de consultas y la protección frente a acciones de limpieza accidentales.
 
 
 
@@ -620,11 +620,11 @@ Se priorizan los siguientes problemas considerando su severidad y el impacto que
 
 
 
-7\. Revisar la distribución de los paneles para priorizar el editor y los resultados.
+7. Revisar la distribución de los paneles para priorizar el editor y los resultados.
 
-8\. Mejorar las explicaciones contextuales de las estadísticas y los metadatos.
+8. Mejorar las explicaciones contextuales de las estadísticas y los metadatos.
 
-9\. Ampliar la ayuda disponible desde el menú principal.
+9. Ampliar la ayuda disponible desde el menú principal.
 
 
 
@@ -652,4 +652,4 @@ La corrección de este problema, junto con las mejoras de retroalimentación y a
 
 
 
-\*\*Alcance de la evaluación:\*\* análisis estático de los nueve archivos FXML y sus controladores disponibles. Las recomendaciones deben validarse posteriormente mediante pruebas de ejecución y evaluación con usuarios.
+**Alcance de la evaluación:** análisis estático de los nueve archivos FXML y sus controladores disponibles. Las recomendaciones deben validarse posteriormente mediante pruebas de ejecución y evaluación con usuarios.
