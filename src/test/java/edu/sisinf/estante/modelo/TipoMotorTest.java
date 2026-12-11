@@ -198,15 +198,14 @@ class TipoMotorTest {
     }
 
     @Test
-    @DisplayName("name y toString deben coincidir para cada constante")
-    void nameYToStringDebenCoincidir() {
+    @DisplayName("Cada motor conserva su nombre y etiqueta visible")
+    void nombreYEtiquetaVisibleDebenCoincidirConLaConstante() {
         assertEquals("SQLITE", TipoMotor.SQLITE.name());
         assertEquals("MYSQL", TipoMotor.MYSQL.name());
         assertEquals("POSTGRESQL", TipoMotor.POSTGRESQL.name());
-
-        for (TipoMotor motor : TipoMotor.values()) {
-            assertEquals(motor.name(), motor.toString());
-        }
+        assertEquals("SQLite", TipoMotor.SQLITE.getNombreVisible());
+        assertEquals("MySQL", TipoMotor.MYSQL.getNombreVisible());
+        assertEquals("PostgreSQL", TipoMotor.POSTGRESQL.getNombreVisible());
     }
 
     @Test

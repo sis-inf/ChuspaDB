@@ -8,6 +8,7 @@ y este proyecto adhiere a [SemVer](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Añadido
+- Persistencia del historial de consultas en `historial.json` dentro del directorio de ChuspaDB, con recarga entre sesiones, límite de 50 entradas y guardado seguro.
 - Panel de estadísticas de la sesión integrado en la ventana principal, con registro de resultados y errores y opción para limpiar los contadores; la ventana carga la hoja de estilos existente para poder iniciar.
 - Documentación detallada de Casos de Uso del sistema.
 - Diccionario de datos con la estructura de las tablas `libros`, `socios` y `prestamos`.
@@ -20,7 +21,10 @@ y este proyecto adhiere a [SemVer](https://semver.org/spec/v2.0.0.html).
 - Herramienta de generación dinámica de sentencias mediante `GeneradorSQL`.
 
 ### Corregido
-- Compilación modular de RichTextFX, acceso a errores del historial y uso de los accesores de `EntradaHistorial`; CI con JDK 17 y pruebas JavaFX en pantalla virtual.
+- Placeholder del editor SQL compatible con `CodeArea` y control SSL presente en el diálogo de conexiones.
+- CI usa JDK 25, requerido por JavaFX 27, en su compilación y pruebas.
+- Pruebas alineadas con la identidad documentada de favoritos, las etiquetas visibles de motores y la precisión decimal del JSON.
+- Compilación modular de RichTextFX, acceso a errores del historial y uso de los accesores de `EntradaHistorial`; CI con JDK 25 y pruebas JavaFX en pantalla virtual.
 - Pruebas antiguas que esperaban aceptar datos inválidos o exportaciones Excel con filas de longitud inconsistente.
 - Flujo de integración de Pull Requests apuntando correctamente a la rama `dev`.
 - Limpieza y reestructuración de archivos sueltos y temporales en la raíz del proyecto.

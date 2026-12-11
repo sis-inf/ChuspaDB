@@ -115,14 +115,14 @@ class FavoritoQueryTest {
     }
 
     @Test
-    void debeDistinguirInstanciasConDiferentesCampos() {
+    void debeCompararIdentidadSinFechaCreacion() {
         LocalDateTime fechaBase = LocalDateTime.of(2025, 6, 15, 10, 30);
         FavoritoQuery base = new FavoritoQuery("ConsultaUsuarios", "SELECT * FROM usuarios", "PostgreSQL", fechaBase);
 
         assertNotEquals(base, new FavoritoQuery("OtroNombre", "SELECT * FROM usuarios", "PostgreSQL", fechaBase));
         assertNotEquals(base, new FavoritoQuery("ConsultaUsuarios", "SELECT id FROM usuarios", "PostgreSQL", fechaBase));
         assertNotEquals(base, new FavoritoQuery("ConsultaUsuarios", "SELECT * FROM usuarios", "SQLite", fechaBase));
-        assertNotEquals(base, new FavoritoQuery("ConsultaUsuarios", "SELECT * FROM usuarios", "PostgreSQL", fechaBase.plusMinutes(1)));
+        assertEquals(base, new FavoritoQuery("ConsultaUsuarios", "SELECT * FROM usuarios", "PostgreSQL", fechaBase.plusMinutes(1)));
         assertNotEquals(base, null);
         assertNotEquals(base, "objeto_distinto");
     }
