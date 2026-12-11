@@ -51,10 +51,10 @@ jobs:
       - name: Verificar estructura Maven
         run: bash scripts/verificar_estructura.sh
 
-      - name: Configurar JDK 17
+      - name: Configurar JDK 25 (requerido por JavaFX 27)
         uses: actions/setup-java@v6
         with:
-          java-version: '17'
+          java-version: '25'
           distribution: temurin
           cache: maven
 

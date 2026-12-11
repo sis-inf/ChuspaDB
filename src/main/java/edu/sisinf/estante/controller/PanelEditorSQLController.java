@@ -60,6 +60,7 @@ public class PanelEditorSQLController {
     @FXML private Button btnEjecutar;
     @FXML private Button btnLimpiar;
     @FXML private Label labelConexionActiva;
+    @FXML private Label placeholderSQL;
     @FXML private CodeArea areaSQL;
     @FXML private ProgressIndicator spinnerEjecucion;
 
@@ -88,6 +89,13 @@ public class PanelEditorSQLController {
         }
 
         if (areaSQL != null) {
+            if (placeholderSQL != null) {
+                placeholderSQL.setVisible(areaSQL.getText().isEmpty());
+                areaSQL.textProperty().addListener((obs, oldText, newText) ->
+                    placeholderSQL.setVisible(newText == null || newText.isEmpty())
+                );
+            }
+
             areaSQL.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
                 if (event.getCode() == KeyCode.ENTER && event.isControlDown()) {
                     event.consume();
