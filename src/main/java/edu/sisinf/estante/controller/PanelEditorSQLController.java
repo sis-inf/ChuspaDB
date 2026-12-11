@@ -90,7 +90,10 @@ public class PanelEditorSQLController {
 
         if (areaSQL != null) {
             if (placeholderSQL != null) {
-                placeholderSQL.visibleProperty().bind(areaSQL.textProperty().isEmpty());
+                placeholderSQL.setVisible(areaSQL.getText().isEmpty());
+                areaSQL.textProperty().addListener((obs, oldText, newText) ->
+                    placeholderSQL.setVisible(newText == null || newText.isEmpty())
+                );
             }
 
             areaSQL.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
