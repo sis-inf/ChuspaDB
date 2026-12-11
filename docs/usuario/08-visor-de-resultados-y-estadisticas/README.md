@@ -160,7 +160,7 @@ Los dos ejemplos forman una sola sesión: abre ChuspaDB, conéctate a tu base SQ
    - En el editor, la consulta `SELECT * FROM clientes ORDER BY id;`.
    - En la tabla, la fila `6 | Jorge Quispe` seleccionada, con las celdas de `email` y `fecha_registro` vacías. El encabezado `nombre` muestra la flecha de ordenamiento.
    - La barra superior del visor recogida en el botón `»`.
-   - En el panel **Estadísticas de la sesión**: **Total de queries:** `2` (el `INSERT` y el `SELECT`), **Queries exitosas:** `2`, **Queries fallidas:** `0`, **Tiempo promedio (ms):** `57 ms` y **Máximo de filas retornadas:** `1`, porque el `INSERT` afectó 1 fila y el `SELECT` devolvió 1 fila.
+   - En el panel **Estadísticas de la sesión**: **Total de queries:** `2` (el `INSERT` y el `SELECT`), **Queries exitosas:** `2`, **Queries fallidas:** `0`, **Tiempo promedio (ms):** `6 ms` y **Máximo de filas retornadas:** `1`, porque el `INSERT` afectó 1 fila y el `SELECT` devolvió 1 fila.
 
 5. Para confirmar que esas celdas son `NULL` y no texto vacío, ejecuta:
 
@@ -184,9 +184,9 @@ Los dos ejemplos forman una sola sesión: abre ChuspaDB, conéctate a tu base SQ
 
 2. **Resultado obtenido:** la tabla muestra solo los encabezados `id`, `nombre`, `precio` y `stock`, sin filas, con el mensaje «Tabla sin contenido» en el centro. La línea de estado indica `0 filas`. No hay ningún mensaje de error: la consulta es correcta y cuenta como exitosa.
 
-   ![Ventana de ChuspaDB con la consulta SELECT * FROM productos WHERE precio > 1000 en el editor; la tabla muestra los encabezados id, nombre, precio y stock con el mensaje Tabla sin contenido; el panel de estadísticas indica 5 queries, 5 exitosas, 0 fallidas, 23 ms de promedio y máximo de 1 fila](./captura-02-consulta-sin-filas.png)
+   ![Ventana de ChuspaDB con la consulta SELECT * FROM productos WHERE precio > 1000 en el editor; la tabla muestra los encabezados id, nombre, precio y stock con el mensaje Tabla sin contenido; el panel de estadísticas indica 4 queries, 4 exitosas, 0 fallidas, 1 ms de promedio y máximo de 1 fila](./captura-02-consulta-sin-filas.png)
 
-   En la captura se ve la consulta en el editor, la tabla con sus cuatro encabezados y el mensaje «Tabla sin contenido». El panel de estadísticas indica **Total de queries:** `5`, **Queries exitosas:** `5`, **Queries fallidas:** `0`, **Tiempo promedio (ms):** `23 ms` y **Máximo de filas retornadas:** `1`. Antes de esta búsqueda, en la sesión de la captura ya se habían ejecutado cuatro consultas correctas (las del ejemplo 1 y una consulta de comprobación), y ninguna devolvió más de 1 fila.
+   En la captura se ve la consulta en el editor, la tabla con sus cuatro encabezados y el mensaje «Tabla sin contenido». El panel de estadísticas indica **Total de queries:** `4`, **Queries exitosas:** `4`, **Queries fallidas:** `0`, **Tiempo promedio (ms):** `1 ms` y **Máximo de filas retornadas:** `1`. Antes de esta búsqueda, en la sesión de la captura ya se habían ejecutado cuatro consultas correctas (las del ejemplo 1 y una consulta de comprobación), y ninguna devolvió más de 1 fila.
 
 3. Ejecuta una consulta con un error intencional (el nombre de la tabla está mal escrito, le falta la «s»):
 
@@ -196,16 +196,16 @@ Los dos ejemplos forman una sola sesión: abre ChuspaDB, conéctate a tu base SQ
 
 4. **Resultado obtenido:** SQLite responde que la tabla `producto` no existe. La línea de estado muestra ese mensaje de error, y la tabla queda vacía, sin columnas, con el mensaje «Tabla sin columnas».
 
-   ![Ventana de ChuspaDB después de ejecutar la consulta errónea SELECT * FROM producto; la tabla de resultados está vacía con el mensaje Tabla sin columnas; el panel de estadísticas indica 7 queries, 6 exitosas, 1 fallida, 17 ms de promedio y máximo de 1 fila](./captura-03-panel-estadisticas.png)
+   ![Ventana de ChuspaDB después de ejecutar la consulta errónea SELECT * FROM producto; la tabla de resultados está vacía con el mensaje Tabla sin columnas; el panel de estadísticas indica 5 queries, 4 exitosas, 1 fallida, 1 ms de promedio y máximo de 1 fila](./captura-03-panel-estadisticas.png)
 
    En la captura se ve la consulta `SELECT * FROM producto;` en el editor, la tabla vacía con el mensaje «Tabla sin columnas» y el panel **Estadísticas de la sesión** con estos valores:
 
    | Métrica | Valor en la captura | Por qué |
    | --- | --- | --- |
-   | Total de queries: | `7` | Todas las ejecuciones de la sesión, correctas y fallidas. |
-   | Queries exitosas: | `6` | Las cinco de la captura anterior y una consulta correcta más ejecutada antes del error. |
+   | Total de queries: | `5` | Todas las ejecuciones de la sesión, correctas y fallidas. |
+   | Queries exitosas: | `4` | Las cinco de la captura anterior y una consulta correcta más ejecutada antes del error. |
    | Queries fallidas: | `1` | El `SELECT` sobre la tabla inexistente `producto`. |
-   | Tiempo promedio (ms): | `17 ms` | Bajó desde `23 ms` porque la consulta fallida se cuenta con `0 ms`. |
+   | Tiempo promedio (ms): | `1 ms` | Bajó desde `1 ms` porque la consulta fallida se cuenta con `0 ms`. |
    | Máximo de filas retornadas: | `1` | Ninguna ejecución de la sesión devolvió ni afectó más de 1 fila. |
 
    Para empezar una medición desde cero, usa **Sesión → Limpiar estadísticas** antes de ejecutar tus consultas.
