@@ -21,6 +21,7 @@ y este proyecto adhiere a [SemVer](https://semver.org/spec/v2.0.0.html).
 - Herramienta de generación dinámica de sentencias mediante `GeneradorSQL`.
 
 ### Corregido
+- Placeholder del editor SQL compatible con `CodeArea` y control SSL presente en el diálogo de conexiones.
 - Compilación modular de RichTextFX, acceso a errores del historial y uso de los accesores de `EntradaHistorial`; CI con JDK 17 y pruebas JavaFX en pantalla virtual.
 - Pruebas antiguas que esperaban aceptar datos inválidos o exportaciones Excel con filas de longitud inconsistente.
 - Flujo de integración de Pull Requests apuntando correctamente a la rama `dev`.
