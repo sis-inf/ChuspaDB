@@ -1,5 +1,6 @@
 package edu.sisinf.chuspadb.servicio;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.sisinf.chuspadb.core.ErrorPersistencia;
@@ -33,7 +34,8 @@ class ExportadorJSONTest {
     Path directorioTemp;
 
     private final ExportadorJSON exportador = new ExportadorJSON();
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new ObjectMapper()
+            .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
 
     @Test
     void exportar_generaJsonValidoYParseable() throws Exception {
