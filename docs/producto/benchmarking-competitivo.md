@@ -40,17 +40,17 @@ El análisis se basa en:
 
 
 
-1\. Revisión del README y de la implementación documentada de ChuspaDB.
+1. Revisión del README y de la implementación documentada de ChuspaDB.
 
-2\. Revisión de documentación oficial de los cuatro productos comparados.
+2. Revisión de documentación oficial de los cuatro productos comparados.
 
-3\. Comparación cualitativa de funcionalidades y requisitos publicados.
+3. Comparación cualitativa de funcionalidades y requisitos publicados.
 
-4\. Identificación de brechas a partir de las limitaciones conocidas del proyecto.
+4. Identificación de brechas a partir de las limitaciones conocidas del proyecto.
 
 
 
-\*\*Limitación metodológica sobre memoria:\*\* no se dispone de mediciones ejecutadas bajo un entorno común para los cinco productos. Por tanto, no se asignan cifras estimadas de consumo de RAM ni se presentan requisitos mínimos como si fueran consumo real durante la ejecución.
+**Limitación metodológica sobre memoria:** no se dispone de mediciones ejecutadas bajo un entorno común para los cinco productos. Por tanto, no se asignan cifras estimadas de consumo de RAM ni se presentan requisitos mínimos como si fueran consumo real durante la ejecución.
 
 
 
@@ -162,7 +162,7 @@ Dispone de una aplicación de escritorio que utiliza un servidor web local para 
 
 
 
-\*\*Interpretación de la comparación:\*\*
+**Interpretación de la comparación:**
 
 
 
@@ -198,7 +198,7 @@ Esta orientación permite plantear una experiencia centrada en las prácticas ac
 
 
 
-\*\*Oportunidad:\*\* fortalecer los recorridos guiados, los mensajes educativos y los ejemplos de consultas para facilitar el aprendizaje.
+**Oportunidad:** fortalecer los recorridos guiados, los mensajes educativos y los ejemplos de consultas para facilitar el aprendizaje.
 
 
 
@@ -218,7 +218,7 @@ Esto facilita distribuir la aplicación en laboratorios, unidades USB y equipos 
 
 
 
-\*\*Consideración:\*\* los registros de Logback continúan guardándose en el directorio del usuario, por lo que el comportamiento portable no abarca todavía todos los archivos de la aplicación.
+**Consideración:** los registros de Logback continúan guardándose en el directorio del usuario, por lo que el comportamiento portable no abarca todavía todos los archivos de la aplicación.
 
 
 
@@ -258,7 +258,6 @@ Se identifican las siguientes oportunidades de mejora, ordenadas según su impac
 
 | P1 - Alta | Resultados de consultas cargados completamente en memoria. | Consultas con grandes volúmenes de filas pueden elevar significativamente el consumo de RAM. | Implementar carga paginada, lectura incremental y límites configurables de resultados. |
 
-| P1 - Alta | Historial de consultas volátil. | Se pierden las consultas ejecutadas al cerrar la aplicación. | Incorporar persistencia del historial y mecanismos para recuperar consultas anteriores. |
 
 | P2 - Media | Compatibilidad limitada a tres motores. | Reduce las posibilidades de utilizar ChuspaDB en cursos con otros sistemas de bases de datos. | Evaluar soporte para MariaDB, SQL Server y otros motores según las necesidades académicas. |
 
@@ -282,11 +281,10 @@ Se propone el siguiente orden de implementación:
 
 
 
-1\. Diseñar una solución de almacenamiento seguro de credenciales.
+1. Diseñar una solución de almacenamiento seguro de credenciales.
 
-2\. Incorporar límites de resultados y mejorar la gestión de memoria.
+2. Incorporar límites de resultados y mejorar la gestión de memoria.
 
-3\. Persistir el historial de consultas.
 
 
 
@@ -294,11 +292,11 @@ Se propone el siguiente orden de implementación:
 
 
 
-4\. Mejorar los recursos de aprendizaje integrados en la interfaz.
+3. Mejorar los recursos de aprendizaje integrados en la interfaz.
 
-5\. Completar el comportamiento portable de los registros.
+4. Completar el comportamiento portable de los registros.
 
-6\. Evaluar nuevos motores de bases de datos.
+5. Evaluar nuevos motores de bases de datos.
 
 
 
@@ -306,9 +304,9 @@ Se propone el siguiente orden de implementación:
 
 
 
-7\. Desarrollar pruebas comparativas de rendimiento.
+6. Desarrollar pruebas comparativas de rendimiento.
 
-8\. Evaluar la incorporación de funcionalidades avanzadas de administración según la demanda de los usuarios.
+7. Evaluar la incorporación de funcionalidades avanzadas de administración según la demanda de los usuarios.
 
 
 
@@ -324,11 +322,11 @@ Su principal fortaleza no consiste en competir con DBeaver o DataGrip en cantida
 
 
 
-El modo portable y la confirmación explícita de operaciones DML representan características útiles para los laboratorios y los entornos educativos.
+El modo portable y la confirmación explícita de operaciones DML representan características útiles para los laboratorios y los entornos educativos. Además, la persistencia del historial de consultas ya fue integrada en la rama dev mediante el PR #1691.
 
 
 
-Sin embargo, existen oportunidades de mejora importantes relacionadas con la protección de credenciales, el consumo de memoria en consultas grandes y la persistencia del historial.
+Sin embargo, existen oportunidades de mejora importantes relacionadas con la protección de credenciales, el consumo de memoria en consultas grandes y la ampliación de los recursos educativos.
 
 
 
@@ -364,7 +362,7 @@ La evolución de estas áreas permitirá fortalecer la aplicación sin perder su
 
 
 
-\*\*DBeaver Community\*\*
+**DBeaver Community**
 
 - [Página oficial de DBeaver Community](https://dbeaver.com/edition/community/)
 
@@ -374,7 +372,7 @@ La evolución de estas áreas permitirá fortalecer la aplicación sin perder su
 
 
 
-\*\*DataGrip\*\*
+**DataGrip**
 
 - [Bases de datos compatibles](https://www.jetbrains.com/help/datagrip/managing-data-sources.html)
 
@@ -384,7 +382,7 @@ La evolución de estas áreas permitirá fortalecer la aplicación sin perder su
 
 
 
-\*\*HeidiSQL\*\*
+**HeidiSQL**
 
 - [Descargas y versión portable](https://www.heidisql.com/download.php)
 
@@ -394,7 +392,7 @@ La evolución de estas áreas permitirá fortalecer la aplicación sin perder su
 
 
 
-\*\*pgAdmin\*\*
+**pgAdmin**
 
 - [Documentación oficial de pgAdmin](https://www.pgadmin.org/docs/pgadmin4/latest/)
 
@@ -410,4 +408,4 @@ La evolución de estas áreas permitirá fortalecer la aplicación sin perder su
 
 
 
-\*\*Nota metodológica:\*\* las características descritas corresponden a la documentación consultada y al estado documentado de ChuspaDB. Las valoraciones de facilidad de uso y adecuación académica son cualitativas. Las cifras de requisitos de hardware no deben interpretarse como mediciones reales de consumo de RAM.
+**Nota metodológica:** las características descritas corresponden a la documentación consultada y al estado documentado de ChuspaDB. Las valoraciones de facilidad de uso y adecuación académica son cualitativas. Las cifras de requisitos de hardware no deben interpretarse como mediciones reales de consumo de RAM.
