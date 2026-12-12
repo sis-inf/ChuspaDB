@@ -21,10 +21,11 @@
 
 | Elemento | Requisito |
 |---|---|
-| JDK | 17 o superior |
+| JDK | 25 (requerido por JavaFX 27 en `dev`; JDK 17 ya no basta para ejecutar la aplicación) |
 | Maven | 3.8 o superior |
 | Rama | `dev` actualizada (anotar commit SHA) |
 | Arranque | `mvn javafx:run` |
+| Verificación previa | `java -version` debe mostrar 25 y `mvn -version` debe reportar ese mismo JDK en la línea «Java version»; si no coincide, ajustar `JAVA_HOME` antes de ejecutar `mvn javafx:run` |
 | Base de datos | Archivo SQLite local `prueba-async.db` (no requiere servidor) |
 | MySQL/PostgreSQL | Solo para DB-ASYNC-13; servidor accesible y conexión ya guardada |
 
