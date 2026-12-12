@@ -1,0 +1,30 @@
+Checkout técnico de ChuspaDB — diálogo seleccionable para pruebas
+Levantamiento del 11 de diciembre de 2026.
+
+> git rev-parse HEAD
+3ebcf8a46940c8ce2f2d1deec6eea9671f228a3f
+
+> git status --short
+ M src/main/java/edu/sisinf/estante/App.java
+
+> git diff -- src/main/java/edu/sisinf/estante/App.java
+diff --git a/src/main/java/edu/sisinf/estante/App.java b/src/main/java/edu/sisinf/estante/App.java
+index 6fe4e2a..96ee930 100644
+--- a/src/main/java/edu/sisinf/estante/App.java
++++ b/src/main/java/edu/sisinf/estante/App.java
+@@ -311,6 +311,7 @@ public class App extends Application {
+             Stage dialog = new Stage();
+
+             dialog.initOwner(owner);
++            dialog.setTitle("Nueva conexión");
+
+             dialog.initModality(Modality.APPLICATION_MODAL);
+
+
+> git diff --check
+Código de salida: 0
+
+> mvn -B clean compile --no-transfer-progress
+[INFO] Compiling 51 source files with javac [debug release 17 module-path] to target\classes
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-11T20:27:39-04:00

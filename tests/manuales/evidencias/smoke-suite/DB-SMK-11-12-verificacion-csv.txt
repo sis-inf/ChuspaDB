@@ -1,0 +1,9 @@
+Verificaciones de archivos de DB-SMK-11 y DB-SMK-12 (PowerShell, carpeta temporal de la suite).
+
+> Get-Content -LiteralPath smoke-clientes.csv
+id,nombre
+1,Ana
+2,Luis
+
+> Test-Path -LiteralPath smoke-cancelado.csv
+False

@@ -1,0 +1,12 @@
+Extracto de arranque-1.log correspondiente a DB-SMK-02.
+Salida del comando, JavaFX cargado, aviso CSS y cierre de Maven.
+Se ocultó la ruta absoluta del espacio de trabajo.
+
+mvn -B javafx:run --no-transfer-progress (perfil aislado de QA)
+WARNING: java.lang.System::load has been called by com.sun.glass.utils.NativeLibLoader in module javafx.graphics (file:/<espacio-de-trabajo>/work/qa-tools/m2/repository/org/openjfx/javafx-graphics/27.0.1/javafx-graphics-27.0.1-win.jar)
+2026-12-11T20:24:25.137-04:00 WARN  [JavaFX Application Thread] e.s.c.c.PanelEditorSQLController - No se encontró la hoja de estilos /css/chuspadb.css en PanelEditorSQLController.
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-11T20:28:18-04:00
+Código de salida Maven: 0
+
+Coincidencias en el log completo para 'Exception|Error al iniciar ChuspaDB': 0

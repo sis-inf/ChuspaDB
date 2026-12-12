@@ -1,0 +1,9 @@
+Smoke de ChuspaDB, cierre tras DB-SMK-13.
+La ventana se cerró con el botón X y desapareció.
+Extracto real de arranque-4.log.
+
+mvn -B javafx:run --no-transfer-progress (perfil aislado de QA)
+[INFO] BUILD SUCCESS
+[INFO] Total time:  02:39 min
+[INFO] Finished at: 2026-12-11T20:33:13-04:00
+Código de salida Maven: 0
