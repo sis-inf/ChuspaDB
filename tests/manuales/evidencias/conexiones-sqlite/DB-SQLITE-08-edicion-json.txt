@@ -1,0 +1,3 @@
+Cambio manual en el perfil aislado, con ChuspaDB cerrado.
+Nombre anterior: Tienda QA
+Nombre posterior leído: Tienda QA editada

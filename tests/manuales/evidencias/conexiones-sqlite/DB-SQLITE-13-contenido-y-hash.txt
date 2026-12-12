@@ -1,0 +1,3 @@
+PS> Get-Content -LiteralPath corrupta.db
+esto no es una base de datos SQLite
+SHA-256 coincide con el original: 646C4506D92A39EE52A024F93346D9CFCB4FD9D5D6DB1CC37AD5FD3311694007

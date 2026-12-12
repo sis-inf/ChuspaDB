@@ -1,0 +1,63 @@
+PRECONDICIÓN CREADA POR QA: datos precargados en un perfil temporal. Esta salida no demuestra guardado desde la aplicación.
+[
+  {
+    "id": "aa6cf854-3e69-4410-a07b-f66309966ba5",
+    "nombre": "Tienda QA",
+    "basedatos": "../../qa/sqlite/tienda.db",
+    "tipoMotor": "SQLITE",
+    "host": null,
+    "puerto": null,
+    "usuario": null,
+    "password": null,
+    "usarSSL": false,
+    "etiquetas": []
+  },
+  {
+    "id": "9521e4b3-d121-4d13-872e-5d5f37b2fc37",
+    "nombre": "Duplicada",
+    "basedatos": "../../qa/sqlite/tienda.db",
+    "tipoMotor": "SQLITE",
+    "host": null,
+    "puerto": null,
+    "usuario": null,
+    "password": null,
+    "usarSSL": false,
+    "etiquetas": []
+  },
+  {
+    "id": "fd897174-82a9-4307-a2f5-9a3f72f6606f",
+    "nombre": "Duplicada",
+    "basedatos": "../../qa/sqlite/tienda.db",
+    "tipoMotor": "SQLITE",
+    "host": null,
+    "puerto": null,
+    "usuario": null,
+    "password": null,
+    "usarSSL": false,
+    "etiquetas": []
+  },
+  {
+    "id": "f9f9689d-55ce-4d1f-83a1-c27bf83853f8",
+    "nombre": "Ruta especial",
+    "basedatos": "../../qa/sqlite/carpeta con ñ y espacios/base año.db",
+    "tipoMotor": "SQLITE",
+    "host": null,
+    "puerto": null,
+    "usuario": null,
+    "password": null,
+    "usarSSL": false,
+    "etiquetas": []
+  },
+  {
+    "id": "f226aeb3-8f69-4c3d-b04c-eddc8b06153e",
+    "nombre": "Corrupta",
+    "basedatos": "../../qa/sqlite/corrupta.db",
+    "tipoMotor": "SQLITE",
+    "host": null,
+    "puerto": null,
+    "usuario": null,
+    "password": null,
+    "usarSSL": false,
+    "etiquetas": []
+  }
+]
