@@ -51,18 +51,7 @@ Esta suite se basa en el comportamiento real de la rama `dev`, revisado en estas
 
 **Regla de aislamiento:** toda la suite se ejecuta con `user.home` apuntando a un directorio temporal propio (`$REG_HOME`). La aplicación JavaFX, `java -jar` y `jshell` se lanzan siempre con `-Duser.home` apuntando ahí, y ningún paso escribe, mueve ni borra nada en `~/.chuspadb` ni en `~/.ChuspaDB` del ejecutor. Usar una sola terminal de Git Bash (Windows) o bash (Linux/macOS) para toda la suite.
 
-### 2.1 Compilar antes de aislar
-
-En la raíz del proyecto, con el perfil normal (Maven sigue usando su `~/.m2`):
-
-```bash
-git checkout dev && git pull
-mvn -q clean package -DskipTests
-mvn -q dependency:build-classpath -Dmdep.outputFile=cp.txt
-ls target/chuspadb-0.1.0-shaded.jar
-```
-
-### 2.2 Crear el `user.home` temporal
+### 2.1 Crear el `user.home` temporal
 
 ```bash
 export REG_HOME="$(mktemp -d "${TMPDIR:-/tmp}/chuspadb-reg-home.XXXXXX")"
@@ -70,11 +59,7 @@ mkdir -p "$REG_HOME/datos" "$REG_HOME/portable"
 echo "$REG_HOME"
 ```
 
-Anotar la ruta que muestra `echo`.
-
-### 2.3 Activar el entorno aislado
-
-Ejecutar este bloque en la raíz del proyecto, después de 2.2. Si la terminal se cierra, abrir otra, ir a la raíz del proyecto, ejecutar `export REG_HOME="<ruta anotada>"` y repetir el bloque.
+Anotar la ruta que muestra `echo`. Luego definir las variables derivadas (si se abre otra terminal, ejecutar primero `export REG_HOME="<ruta anotada>"` y repetir solo este bloque):
 
 ```bash
 if command -v cygpath >/dev/null 2>&1; then
@@ -83,9 +68,29 @@ else
   JAVA_REG_HOME="$REG_HOME"; SEP=':'
 fi
 export JAVA_REG_HOME SEP
-chuspa_app()    { java -Duser.home="$JAVA_REG_HOME" -jar target/chuspadb-0.1.0-shaded.jar; }
-chuspa_jshell() { jshell -J-Duser.home="$JAVA_REG_HOME" -R-Duser.home="$JAVA_REG_HOME" --class-path "target/classes${SEP}$(cat cp.txt)"; }
 echo "$JAVA_REG_HOME"
+```
+
+### 2.2 Compilar el proyecto
+
+En la raíz del proyecto, con el perfil normal (Maven sigue usando su `~/.m2`). El classpath que necesita `jshell` se guarda **dentro del directorio temporal**, no en el proyecto, de modo que no se sobrescribe ni se borra ningún archivo preexistente de la raíz:
+
+```bash
+git checkout dev && git pull
+mvn -q clean package -DskipTests
+mvn -q dependency:build-classpath "-Dmdep.outputFile=$JAVA_REG_HOME/cp.txt"
+ls target/chuspadb-0.1.0-shaded.jar "$REG_HOME/cp.txt"
+```
+
+`mvn clean package` solo escribe en `target/`, carpeta que ya está en `.gitignore`.
+
+### 2.3 Activar el entorno aislado
+
+Ejecutar este bloque en la raíz del proyecto, después de 2.1 y 2.2. Si la terminal se cierra, repetir las variables de 2.1 y este bloque.
+
+```bash
+chuspa_app()    { java -Duser.home="$JAVA_REG_HOME" -jar target/chuspadb-0.1.0-shaded.jar; }
+chuspa_jshell() { jshell -J-Duser.home="$JAVA_REG_HOME" -R-Duser.home="$JAVA_REG_HOME" --class-path "target/classes${SEP}$(cat "$REG_HOME/cp.txt")"; }
 ```
 
 - `chuspa_app` abre ChuspaDB en modo estándar con el `user.home` temporal. Se ejecuta desde la raíz del proyecto, donde no existe `portable.flag`.
@@ -94,9 +99,9 @@ echo "$JAVA_REG_HOME"
 
 ### 2.4 Verificar el aislamiento
 
-1. Guardar una huella del perfil real (solo lectura):
+1. Guardar una huella del perfil real. Este comando y su comparación en 2.6 son los únicos de la suite que mencionan `~/.chuspadb`, y solo **leen** (calculan hashes):
    ```bash
-   sha256sum "$REG_HOME"/.chuspadb/*.json > "$REG_HOME/perfil-real-antes.txt" 2>/dev/null || true
+   sha256sum ~/.chuspadb/*.json > "$REG_HOME/perfil-real-antes.txt" 2>/dev/null || true
    ```
 2. Ejecutar `chuspa_app`, cerrar la ventana en cuanto abra y comprobar que se creó el log temporal:
    ```bash
@@ -131,19 +136,19 @@ import edu.sisinf.chuspadb.modelo.*;
 
 1. Comprobar que el perfil real no cambió (solo lectura):
    ```bash
-   sha256sum "$REG_HOME"/.chuspadb/*.json > "$REG_HOME/perfil-real-despues.txt" 2>/dev/null || true
+   sha256sum ~/.chuspadb/*.json > "$REG_HOME/perfil-real-despues.txt" 2>/dev/null || true
    diff "$REG_HOME/perfil-real-antes.txt" "$REG_HOME/perfil-real-despues.txt" && echo "Perfil real intacto"
    ```
 2. Copiar la evidencia que se quiera conservar (logs, salidas de consola) fuera de `$REG_HOME`.
 3. Si se levantó MySQL para DB-REG-16: `docker compose stop mysql`.
-4. Borrar el archivo auxiliar del proyecto, que no debe subirse al repositorio: `rm -f cp.txt`.
-5. Borrar **solo** el directorio temporal, con una protección que impide borrar cualquier otra ruta:
+4. Borrar **solo** el directorio temporal (incluye `cp.txt`, las bases de prueba, los JSON y los logs de la suite), con una protección que impide borrar cualquier otra ruta:
    ```bash
    case "$REG_HOME" in
      */chuspadb-reg-home.*) rm -rf -- "$REG_HOME" && echo "Directorio temporal eliminado" ;;
      *) echo "REG_HOME inesperado ($REG_HOME): no se borra nada" ;;
    esac
    ```
+5. Verificar que la suite no dejó archivos en el proyecto: `git status --short` no debe mostrar archivos nuevos ni modificados causados por la suite.
 
 ## 3. Casos de prueba
 
@@ -216,7 +221,7 @@ import edu.sisinf.chuspadb.modelo.*;
 - **Escenario:** con `portable.flag` junto al `.jar`, las conexiones se guardan en `<carpeta del .jar>/.chuspadb/` y no en `user.home` (aquí, el `user.home` temporal).
 - **Datos de entrada:** carpeta `"$REG_HOME"/portable/`; archivo vacío `portable.flag`; conexión `portable-sqlite` con la ruta que muestra `echo "$JAVA_REG_HOME/datos/portable.db"`.
 - **Pasos de ejecución:**
-  1. Comprobar que existe `target/chuspadb-0.1.0-shaded.jar` (sección 2.1).
+  1. Comprobar que existe `target/chuspadb-0.1.0-shaded.jar` (sección 2.2).
   2. Preparar la carpeta portable:
      ```bash
      mkdir -p "$REG_HOME"/portable
