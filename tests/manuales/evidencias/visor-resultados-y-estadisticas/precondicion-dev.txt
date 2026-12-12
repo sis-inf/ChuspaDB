@@ -1,0 +1,16 @@
+Evidencia de precondición del issue #1736
+Fuente: respuestas reales de la API pública de GitHub
+GET https://api.github.com/repos/sis-inf/ChuspaDB/branches/dev
+commit.sha = 3ebcf8a46940c8ce2f2d1deec6eea9671f228a3f
+GET https://api.github.com/repos/sis-inf/ChuspaDB/git/trees/3ebcf8a46940c8ce2f2d1deec6eea9671f228a3f?recursive=1
+truncated = False
+Filtro: coincidencia exacta de ruta en tree[].path
+ruta = tests/casos/funcionales/visor-resultados-y-estadisticas.md
+coincidencias = 0
+GET https://api.github.com/repos/sis-inf/ChuspaDB/pulls/1711
+html_url = https://github.com/sis-inf/ChuspaDB/pull/1711
+state = open
+merged = False
+base.ref = dev
+GET https://api.github.com/repos/sis-inf/ChuspaDB/pulls/1711/files
+plan incluido en archivos del PR = True
