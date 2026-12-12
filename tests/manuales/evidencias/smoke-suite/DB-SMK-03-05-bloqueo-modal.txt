@@ -1,0 +1,11 @@
+Registro de observación del escritorio durante DB-SMK-03, DB-SMK-04 y DB-SMK-05
+SHA probado: 3ebcf8a46940c8ce2f2d1deec6eea9671f228a3f, Windows 11.
+
+Se abrió Archivo > Nueva conexión en la aplicación original. La captura DB-SMK-03-formulario-sin-titulo.jpg muestra el diálogo.
+La herramienta de escritorio devolvía el foco a la ventana principal al intentar escribir en el diálogo modal.
+DB-SMK-03: quedó pendiente introducir los datos, probar la conexión y comprobar su persistencia desde la UI.
+DB-SMK-04: quedó pendiente introducir el nombre de prueba para verificar la validación de archivo vacío.
+DB-SMK-05: quedó pendiente introducir el nombre y la ruta inexistente para verificar el mensaje del driver.
+Se intentó identificar el diálogo asignándole un título en una copia técnica. El foco siguió fallando.
+El extracto evidencia-adaptacion-modal.txt registra el diff aislado y su compilación. La copia técnica no se contabilizó.
+Para repetir estos tres casos, usar control directo de teclado y ratón sobre la aplicación original, con el perfil de QA.
