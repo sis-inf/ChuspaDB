@@ -1,0 +1,10 @@
+DB-SQLITE-14 · arranque de ChuspaDB con JSON inválido en perfil aislado
+2026-12-11T20:36:57.073-04:00 ERROR [main] edu.sisinf.chuspadb.Launcher - Error al iniciar ChuspaDB
+Caused by: edu.sisinf.chuspadb.core.ErrorPersistencia: Error al leer conexiones
+Caused by: edu.sisinf.chuspadb.core.ErrorPersistencia: Error al leer conexiones
+[INFO] BUILD FAILURE
+Código de salida Maven: 1
+Get-Content después del intento:
+{esto no es json
+SHA-256 antes y después del intento: C9BF0B6B2E30EE3A2A569FE9373BBCF2914597B26E67ED5C40D4BF5DD98ABE12
+SHA-256 del respaldo válido y del archivo restaurado: 54CE97D7E3875EDC0284F3AEDE5936439CEADA85298D6E2E1E5569E11C3E9270
