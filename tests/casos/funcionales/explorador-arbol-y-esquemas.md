@@ -43,7 +43,7 @@ Por eso cada caso indica el **Resultado esperado** según el requerimiento. Si a
 
 | Elemento | Requisito |
 | --- | --- |
-| JDK | 17 o superior |
+| JDK | 25 (compatible con JavaFX 27) |
 | Maven | 3.8 o superior |
 | Sistema operativo | Windows 10/11, Linux o macOS (registrar cuál se usó) |
 | Git | Cualquier versión reciente, para anotar el commit probado |
@@ -105,13 +105,24 @@ Además, para el caso de base vacía, **no crear** el archivo `vacia.db`: la apl
 
 - Cada caso parte de la aplicación recién abierta, salvo que diga lo contrario.
 - Existe al menos una conexión SQLite guardada llamada `Explorador-SQLite` que apunta a `explorador.db` (se crea en DB-EXPL-01).
-- Para volver a un estado limpio entre ejecuciones se puede eliminar la conexión con el botón `−` o borrar el archivo de configuración de conexiones de la aplicación.
+- Para volver a un estado limpio entre ejecuciones se usa el perfil temporal de la sección 2.6; nunca se eliminan conexiones ni archivos de `~/.chuspadb`.
 - Los casos marcados como opcionales de MySQL o PostgreSQL requieren un servidor local con una base `prueba` y un usuario con permisos de lectura. Si no se dispone de él, se registran como **Bloqueado**.
 
 ### 2.5 Convenciones
 
 - **Tipo**: Válido (flujo normal), Borde (límite o situación poco habitual) o Inválido (dato o situación errónea que debe manejarse con un mensaje).
 - `RUTA` representa la carpeta de trabajo de la sección 2.3.
+
+### 2.6 Aislamiento del perfil de la aplicación
+
+ChuspaDB guarda las conexiones en `<user.home>/.chuspadb/conexiones.json`. Para no borrar ni modificar las conexiones reales de quien ejecuta las pruebas, **nunca** se eliminan conexiones ni archivos de ese directorio. Se usa un perfil temporal:
+
+1. Crear una carpeta vacía, por ejemplo `~/perfil-pruebas-chuspadb` (en Windows, `C:\perfil-pruebas-chuspadb`).
+2. Arrancar la aplicación indicando esa carpeta como directorio de usuario:
+   `JAVA_TOOL_OPTIONS="-Duser.home=$HOME/perfil-pruebas-chuspadb" mvn -Dmaven.repo.local="$HOME/.m2/repository" javafx:run`
+3. Comprobar que las conexiones reales no aparecen en el árbol y que se creó `perfil-pruebas-chuspadb/.chuspadb/`.
+4. Al terminar, cerrar la aplicación y borrar solo la carpeta `perfil-pruebas-chuspadb`.
+5. Si el perfil temporal no funciona, hacer una copia de `~/.chuspadb` antes de probar y restaurarla al final.
 
 ## 3. Casos de prueba
 
