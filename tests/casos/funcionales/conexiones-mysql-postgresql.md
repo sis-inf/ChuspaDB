@@ -17,8 +17,10 @@
 
 ## 2. Entorno y precondiciones
 
-- JDK 17+, Maven 3.9+, Docker (o instancias locales).
-- ChuspaDB compilado desde `dev`: `mvn -q clean package -DskipTests`.
+- JDK 25 (requerido por JavaFX 27 en `dev`; con JDK 17 la aplicación no inicia), Maven 3.8+, Docker (o instancias locales).
+- Verificar versiones antes de empezar: `java -version` (debe mostrar 25.x), `mvn -v` (debe usar ese mismo JDK; si no, ajustar `JAVA_HOME`) y `docker --version`.
+- Compilar ChuspaDB desde `dev`: `mvn -q clean package -DskipTests`.
+- Iniciar la aplicación: `java -jar target/chuspadb-0.1.0.jar`.
 - Registrar el commit probado: `git rev-parse HEAD`.
 
 ```bash
