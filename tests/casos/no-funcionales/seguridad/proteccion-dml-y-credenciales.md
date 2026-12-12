@@ -24,7 +24,7 @@
 
 | Elemento | Requisito |
 |---|---|
-| JDK | 17 o superior |
+| JDK | 25 (requerido por JavaFX 27, que usa la versión vigente de `dev`) |
 | Maven | 3.8 o superior |
 | Rama | `dev` actualizada (anotar commit SHA) |
 | Arranque | `mvn javafx:run` |
