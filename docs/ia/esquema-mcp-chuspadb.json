@@ -1,0 +1,261 @@
+{
+  "nombre": "esquema-mcp-chuspadb",
+  "version": "0.1.0",
+  "estado": "Especificación de contrato. El servidor MCP todavía no está implementado (ver docs/servidor-mcp.md).",
+  "descripcion": "Contrato JSON Schema de las herramientas MCP de solo lectura de ChuspaDB para inspeccionar conexiones, esquemas y tablas y ejecutar consultas SELECT limitadas.",
+  "politicas": {
+    "solo_lectura": true,
+    "max_rows": { "por_defecto": 100, "minimo": 1, "maximo": 1000 },
+    "campos_excluidos_en_toda_respuesta": ["password", "usuario", "token", "credenciales"],
+    "notas": [
+      "Ninguna herramienta modifica datos ni estructura: solo se aceptan sentencias SELECT.",
+      "Ninguna respuesta incluye contraseñas ni credenciales de conexión.",
+      "Toda consulta debe llevar max_rows y se rechazan las sentencias múltiples."
+    ]
+  },
+  "$defs": {
+    "idConexion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Identificador de una conexión guardada en ChuspaDB."
+    },
+    "nombreObjeto": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Nombre de un esquema, tabla o columna."
+    },
+    "maxRows": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 100,
+      "description": "Número máximo de filas a devolver."
+    },
+    "conexionPublica": {
+      "type": "object",
+      "description": "Datos públicos de una conexión. No incluye contraseña ni usuario.",
+      "properties": {
+        "id": { "$ref": "#/$defs/idConexion" },
+        "nombre": { "type": "string", "maxLength": 128 },
+        "tipo_motor": { "type": "string", "enum": ["SQLITE", "MYSQL", "POSTGRESQL"] },
+        "host": { "type": "string", "maxLength": 255 },
+        "puerto": { "type": ["integer", "null"], "minimum": 1, "maximum": 65535 },
+        "basedatos": { "type": "string", "maxLength": 255 },
+        "usar_ssl": { "type": "boolean" },
+        "etiquetas": {
+          "type": "array",
+          "maxItems": 50,
+          "items": { "type": "string", "maxLength": 64 }
+        }
+      },
+      "required": ["id", "nombre", "tipo_motor"],
+      "additionalProperties": false
+    }
+  },
+  "tools": [
+    {
+      "name": "listar_conexiones",
+      "description": "Lista las conexiones guardadas en ChuspaDB. Nunca devuelve contraseñas ni usuarios.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "conexiones": {
+            "type": "array",
+            "maxItems": 200,
+            "items": { "$ref": "#/$defs/conexionPublica" }
+          }
+        },
+        "required": ["conexiones"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listar_esquemas",
+      "description": "Lista los esquemas disponibles en una conexión. En SQLite devuelve el esquema main.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conexion_id": { "$ref": "#/$defs/idConexion" }
+        },
+        "required": ["conexion_id"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "esquemas": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "properties": { "nombre": { "$ref": "#/$defs/nombreObjeto" } },
+              "required": ["nombre"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["esquemas"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listar_tablas",
+      "description": "Lista las tablas y vistas de un esquema. No devuelve filas de datos.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conexion_id": { "$ref": "#/$defs/idConexion" },
+          "esquema": { "$ref": "#/$defs/nombreObjeto" }
+        },
+        "required": ["conexion_id"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "tablas": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "properties": {
+                "nombre": { "$ref": "#/$defs/nombreObjeto" },
+                "tipo": { "type": "string", "enum": ["TABLA", "VISTA"] }
+              },
+              "required": ["nombre", "tipo"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["tablas"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "describir_tabla",
+      "description": "Devuelve la estructura de una tabla: columnas, claves primarias y foráneas e índices. No devuelve filas de datos.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conexion_id": { "$ref": "#/$defs/idConexion" },
+          "esquema": { "$ref": "#/$defs/nombreObjeto" },
+          "tabla": { "$ref": "#/$defs/nombreObjeto" }
+        },
+        "required": ["conexion_id", "tabla"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "tabla": { "$ref": "#/$defs/nombreObjeto" },
+          "columnas": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "properties": {
+                "nombre": { "$ref": "#/$defs/nombreObjeto" },
+                "tipo": { "type": "string", "maxLength": 128 },
+                "admite_nulos": { "type": "boolean" },
+                "clave_primaria": { "type": "boolean" }
+              },
+              "required": ["nombre", "tipo", "admite_nulos", "clave_primaria"],
+              "additionalProperties": false
+            }
+          },
+          "claves_foraneas": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "properties": {
+                "columnas": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nombreObjeto" } },
+                "tabla_referenciada": { "$ref": "#/$defs/nombreObjeto" },
+                "columnas_referenciadas": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nombreObjeto" } }
+              },
+              "required": ["columnas", "tabla_referenciada", "columnas_referenciadas"],
+              "additionalProperties": false
+            }
+          },
+          "indices": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "properties": {
+                "nombre": { "$ref": "#/$defs/nombreObjeto" },
+                "columnas": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nombreObjeto" } },
+                "unico": { "type": "boolean" }
+              },
+              "required": ["nombre", "columnas", "unico"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["tabla", "columnas", "claves_foraneas", "indices"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ejecutar_select_solo_lectura",
+            "description": "Ejecuta una única sentencia SELECT con un límite obligatorio de filas (max_rows). Rechaza INSERT, UPDATE, DELETE, DDL y sentencias múltiples, y rechaza las consultas que pidan columnas de credenciales (por ejemplo password o token). Requiere vista previa y confirmación del usuario antes de ejecutarse.",
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conexion_id": { "$ref": "#/$defs/idConexion" },
+          "sql": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "pattern": "^\\s*[Ss][Ee][Ll][Ee][Cc][Tt]\\b",
+            "description": "Una sola sentencia SELECT."
+          },
+          "max_rows": { "$ref": "#/$defs/maxRows" }
+        },
+        "required": ["conexion_id", "sql", "max_rows"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "columnas": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "properties": {
+                "nombre": { "type": "string", "maxLength": 128 },
+                "tipo": { "type": "string", "maxLength": 128 }
+              },
+              "required": ["nombre", "tipo"],
+              "additionalProperties": false
+            }
+          },
+          "filas": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": { "type": "array", "maxItems": 500 }
+          },
+          "max_rows_aplicado": { "$ref": "#/$defs/maxRows" },
+          "truncado": { "type": "boolean", "description": "Es true si había más filas que max_rows." },
+          "duracion_ms": { "type": "integer", "minimum": 0 },
+          "sql_ejecutada": { "type": "string", "maxLength": 4000 }
+        },
+        "required": ["columnas", "filas", "max_rows_aplicado", "truncado", "duracion_ms", "sql_ejecutada"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
