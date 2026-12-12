@@ -1,0 +1,9 @@
+Observaciones de la sesión de ChuspaDB sobre la ventana modal Nueva conexión.
+
+La ventana se abrió desde la interfaz y mostró SQLite como motor inicial. El control de escritorio no introdujo los valores de Nombre y Base de datos. Al abrir el desplegable se vio MySQL, pero la selección cerró la lista y dejó SQLite seleccionado. Los dos botones pudieron pulsarse con el formulario vacío y ambos mostraron «El nombre de la conexión es obligatorio».
+
+Las capturas DB-SQLITE-10-parcial-probar.jpg y DB-SQLITE-10-parcial-guardar.jpg documentan esos dos mensajes. DB-SQLITE-15-sqlite-inicial.jpg, DB-SQLITE-15-lista-de-motores.jpg y DB-SQLITE-15-seleccion-no-aplicada.jpg documentan el estado inicial, el desplegable y el valor que quedó seleccionado.
+
+DB-SQLITE-01, 02, 03, 05, 06, 10, 11 y 12 dependen de completar el formulario. DB-SQLITE-15 depende de poder seleccionar MySQL y regresar a SQLite. En DB-SQLITE-04, 07, 08, 09 y 13 se usaron conexiones precargadas para observar la apertura, el árbol, la consulta o la lectura del perfil. El archivo DB-SQLITE-precondicion-conexiones.txt identifica esas entradas de prueba.
+
+Se intentó además seleccionar la ventana mediante un título en una copia técnica separada. La intervención consistió solamente en añadir el título «Nueva conexión» a esa ventana y no resolvió la limitación. Las capturas de este informe proceden de la revisión sobre dev y el cambio temporal no se incorporó a la rama de QA.

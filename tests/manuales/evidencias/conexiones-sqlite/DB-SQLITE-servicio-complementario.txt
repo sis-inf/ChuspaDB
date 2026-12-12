@@ -1,0 +1,25 @@
+ChuspaDB 0.1.0 | dev 3ebcf8a46940c8ce2f2d1deec6eea9671f228a3f
+Subpruebas de servicio ejecutadas con JShell 25.0.5.1 sobre clases empaquetadas de dev.
+Se usaron bases y JSON aislados. Se sustituyó la ruta absoluta del perfil temporal por <perfil-aislado>.
+Resultados auxiliares de DAO, JDBC y persistencia. Los controles visuales y flujos de JavaFX requieren las pruebas manuales del plan.
+
+DB-SQLITE-01 (repositorio): se lee el nombre guardado con una nueva instancia: true
+DB-SQLITE-02 (DAO): probar=true; JSON idéntico=true; sin Prueba previa=true
+DB-SQLITE-03 (DAO y repositorio): archivo previo=false; probar=true; archivo posterior=true; tablas=[]
+DB-SQLITE-04 (DAO): [clientes, productos, pedidos]
+DB-SQLITE-04 (JDBC): SELECT nombre, ciudad FROM clientes ORDER BY id_cliente; => 4 filas, [José Pérez Núñez | Oruro, María Ángeles Quispe | La Paz, Ñusta Condori | Cochabamba, Cooperativa El Cóndor | Potosí]
+DB-SQLITE-05 (repositorio): JSON indentado=true; tipoMotor=SQLITE; ruta correcta=true; UUID válido=true; puerto=null; usarSSL=false
+DB-SQLITE-06 (repositorio): entradas Duplicada=2; IDs distintos=2
+DB-SQLITE-07 (DAO y repositorio): probar=true; tablas=[clientes, productos, pedidos]; ruta conservada=true; sufijo=carpeta con ñ y espacios\base año.db
+DB-SQLITE-08 (repositorio): nombre tras relectura=Tienda QA editada; ruta conservada=true
+DB-SQLITE-09 (repositorio): duplicadas restantes=1; base idéntica=true
+DB-SQLITE-12 (DAO): No se pudo establecer la conexión con SQLite en '<perfil-aislado>\datos\no-existe\fantasma.db': path to '<perfil-aislado>\datos\no-existe\fantasma.db': '<perfil-aislado>\datos\no-existe' does not exist; carpeta existe=false
+DB-SQLITE-13 (DAO): probar=true
+DB-SQLITE-13 (DAO): abrir aceptó el archivo sin validar su contenido
+DB-SQLITE-13 (DAO): Error al obtener las tablas de SQLite en '<perfil-aislado>\datos\corrupta.db': [SQLITE_NOTADB] File opened that is not a database file (file is not a database)
+DB-SQLITE-13 (archivo): contenido idéntico=true
+DB-SQLITE-14 (repositorio): Error al leer conexiones
+DB-SQLITE-14 (archivo): contenido preservado=true
+Fin de la sesión de JShell
+
+Código de salida JShell: 0

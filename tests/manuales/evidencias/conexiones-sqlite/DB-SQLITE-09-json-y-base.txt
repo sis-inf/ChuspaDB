@@ -1,0 +1,5 @@
+Eliminación manual de una entrada del perfil de prueba con ChuspaDB cerrado.
+Entradas Duplicada antes: 2
+Entradas Duplicada después: 1
+Test-Path tienda.db: True
+SHA-256 tienda.db, coincide con la preparación: 532A39AA48944C09E4825603DFF9BF4A4E59481F53CC0F3F04D5FF1AD42501C6
