@@ -128,7 +128,7 @@ Lo que **no** se cuenta en las estadísticas:
 
 ## Ejemplos completos de principio a fin
 
-Los dos ejemplos forman una sola sesión: abre ChuspaDB, conéctate a tu base SQLite y ejecútalos seguidos, sin limpiar las estadísticas. Las capturas se tomaron así, con la ventana sin maximizar, por eso la barra superior del visor aparece recogida en el botón `»`. Los tiempos dependen de tu equipo, así que tus milisegundos pueden ser distintos.
+Los ejemplos forman una sola sesión: abre ChuspaDB, conéctate a tu base SQLite y ejecútalos seguidos, sin limpiar las estadísticas. Las capturas se tomaron así, con la ventana sin maximizar, por eso la barra superior del visor aparece recogida en el botón `»`. Los tiempos dependen de tu equipo, así que tus milisegundos pueden ser distintos.
 
 ### Ejemplo 1: encontrar clientes con datos incompletos (valores `NULL`)
 
@@ -153,7 +153,7 @@ Los dos ejemplos forman una sola sesión: abre ChuspaDB, conéctate a tu base SQ
 
 4. **Resultado obtenido:** la tabla tiene las columnas `id`, `nombre`, `email` y `fecha_registro` y una sola fila, la de `Jorge Quispe`. Sus celdas de `email` y `fecha_registro` aparecen **en blanco**, porque contienen `NULL`.
 
-   ![Ventana de ChuspaDB con la consulta SELECT * FROM clientes ORDER BY id en el editor; la tabla de resultados muestra una fila con id 6 y nombre Jorge Quispe, y las celdas de email y fecha_registro están en blanco porque contienen NULL; a la derecha, el panel de estadísticas indica 2 queries, 2 exitosas, 0 fallidas, 57 ms de promedio y máximo de 1 fila](./captura-01-tabla-con-valores-null.png)
+   ![Ventana de ChuspaDB con la consulta SELECT * FROM clientes ORDER BY id en el editor; la tabla de resultados muestra una fila con id 6 y nombre Jorge Quispe, y las celdas de email y fecha_registro están en blanco porque contienen NULL; a la derecha, el panel de estadísticas indica 2 queries, 2 exitosas, 0 fallidas, 6 ms de promedio y máximo de 1 fila](./captura-01-tabla-con-valores-null.png)
 
    En la captura se ve:
 
@@ -186,7 +186,7 @@ Los dos ejemplos forman una sola sesión: abre ChuspaDB, conéctate a tu base SQ
 
    ![Ventana de ChuspaDB con la consulta SELECT * FROM productos WHERE precio > 1000 en el editor; la tabla muestra los encabezados id, nombre, precio y stock con el mensaje Tabla sin contenido; el panel de estadísticas indica 4 queries, 4 exitosas, 0 fallidas, 1 ms de promedio y máximo de 1 fila](./captura-02-consulta-sin-filas.png)
 
-   En la captura se ve la consulta en el editor, la tabla con sus cuatro encabezados y el mensaje «Tabla sin contenido». El panel de estadísticas indica **Total de queries:** `4`, **Queries exitosas:** `4`, **Queries fallidas:** `0`, **Tiempo promedio (ms):** `1 ms` y **Máximo de filas retornadas:** `1`. Antes de esta búsqueda, en la sesión de la captura ya se habían ejecutado cuatro consultas correctas (las del ejemplo 1 y una consulta de comprobación), y ninguna devolvió más de 1 fila.
+   En la captura se ve la consulta en el editor, la tabla con sus cuatro encabezados y el mensaje «Tabla sin contenido». El panel de estadísticas indica **Total de queries:** `4`, **Queries exitosas:** `4`, **Queries fallidas:** `0`, **Tiempo promedio (ms):** `1 ms` y **Máximo de filas retornadas:** `1`. Antes de esta búsqueda, en la sesión de la captura ya se habían ejecutado tres consultas correctas (las del ejemplo 1 y una consulta de comprobación), y ninguna devolvió más de 1 fila.
 
 3. Ejecuta una consulta con un error intencional (el nombre de la tabla está mal escrito, le falta la «s»):
 
@@ -203,7 +203,7 @@ Los dos ejemplos forman una sola sesión: abre ChuspaDB, conéctate a tu base SQ
    | Métrica | Valor en la captura | Por qué |
    | --- | --- | --- |
    | Total de queries: | `5` | Todas las ejecuciones de la sesión, correctas y fallidas. |
-   | Queries exitosas: | `4` | Las cinco de la captura anterior y una consulta correcta más ejecutada antes del error. |
+   | Queries exitosas: | `4` | Las cuatro de la captura anterior. |
    | Queries fallidas: | `1` | El `SELECT` sobre la tabla inexistente `producto`. |
    | Tiempo promedio (ms): | `1 ms` | Bajó desde `1 ms` porque la consulta fallida se cuenta con `0 ms`. |
    | Máximo de filas retornadas: | `1` | Ninguna ejecución de la sesión devolvió ni afectó más de 1 fila. |
