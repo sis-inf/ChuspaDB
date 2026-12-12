@@ -205,7 +205,7 @@ Los ejemplos forman una sola sesión: abre ChuspaDB, conéctate a tu base SQLite
    | Total de queries: | `5` | Todas las ejecuciones de la sesión, correctas y fallidas. |
    | Queries exitosas: | `4` | Las cuatro de la captura anterior. |
    | Queries fallidas: | `1` | El `SELECT` sobre la tabla inexistente `producto`. |
-   | Tiempo promedio (ms): | `1 ms` | Bajó desde `1 ms` porque la consulta fallida se cuenta con `0 ms`. |
+   | Tiempo promedio (ms): | `1 ms` | Se queda en `1 ms`: la consulta fallida cuenta como `0 ms` (no suma tiempo, pero sí aumenta el total de 4 a 5), y como el promedio se redondea hacia abajo a un entero, el valor mostrado no cambia. |
    | Máximo de filas retornadas: | `1` | Ninguna ejecución de la sesión devolvió ni afectó más de 1 fila. |
 
    Para empezar una medición desde cero, usa **Sesión → Limpiar estadísticas** antes de ejecutar tus consultas.
