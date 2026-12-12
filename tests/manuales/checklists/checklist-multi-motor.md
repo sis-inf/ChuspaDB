@@ -21,7 +21,28 @@
 
 ## 2. Entorno y precondiciones
 
-**Herramientas:** JDK 17 o superior, Maven, la aplicación ejecutada desde `dev` con `mvn javafx:run`, cliente `sqlite3`, cliente `mysql` y cliente `psql`.
+**Herramientas:** JDK 25 (obligatorio: JavaFX 27 en `dev` no inicia con una versión anterior), Maven, cliente `sqlite3`, cliente `mysql` y cliente `psql`.
+
+**Preparación del entorno de la aplicación (antes de ejecutar cualquier caso):**
+
+1. Instalar JDK 25 y configurarlo como el JDK activo del equipo:
+   - Linux o macOS: exportar `JAVA_HOME` con la ruta de instalación del JDK 25 y agregar `$JAVA_HOME/bin` al inicio del `PATH`.
+   - Windows: definir la variable de entorno `JAVA_HOME` con la ruta del JDK 25 y poner `%JAVA_HOME%\bin` al inicio del `Path`.
+2. Comprobar la versión de Java con `java -version`. La salida debe indicar la versión `25`. Si muestra otra versión, corregir `JAVA_HOME` y el `PATH` antes de continuar.
+3. Comprobar que Maven usa ese mismo JDK con `mvn -version`. La línea `Java version` debe indicar `25` y su ruta debe apuntar al JDK 25 instalado.
+4. Clonar el repositorio (o actualizarlo) y situarse en la rama `dev`:
+
+   ```bash
+   git clone https://github.com/sis-inf/ChuspaDB.git
+   cd ChuspaDB
+   git checkout dev
+   git pull origin dev
+   ```
+
+5. Iniciar la aplicación desde la raíz del repositorio con `mvn javafx:run` y comprobar que se abre la ventana principal de ChuspaDB sin errores en la consola.
+6. Anotar en el informe de ejecución la salida de `java -version` y el commit SHA de `dev` que se está probando.
+
+Si la aplicación no inicia con el JDK 25, o si falla al abrir el diálogo «Nueva conexión», no se debe ejecutar el resto de los casos: marcarlos como `Bloqueado` y abrir un issue de tipo `bug`.
 
 **Instancias:** SQLite local, una instancia MySQL y una instancia PostgreSQL accesibles desde el equipo de pruebas.
 
