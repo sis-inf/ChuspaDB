@@ -1,0 +1,64 @@
+ChuspaDB — extracto de la ejecución local sobre dev
+11 de diciembre de 2026, Windows 11, Temurin 25.0.5.1, Maven 3.9.12.
+Se seleccionaron líneas de los registros de la ejecución. Los logs íntegros están en work/qa-build.
+
+--- compilacion.log ---
+HEAD:
+3ebcf8a46940c8ce2f2d1deec6eea9671f228a3f
+Apache Maven 3.9.12 (848fbb4bf2d427b72bdb2471c22fced7ebd9a7a1)
+Java version: 25.0.5.1, vendor: Eclipse Adoptium, runtime: <espacio-de-trabajo>\work\qa-tools\jdk\jdk-25.0.5.1+2
+OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
+> mvn -B clean compile --no-transfer-progress
+[INFO] Finished at: 2026-12-11T20:22:55-04:00
+[ERROR] 	The following artifacts could not be resolved: org.jacoco:jacoco-maven-plugin:pom:0.8.11 (absent): Could not transfer artifact org.jacoco:jacoco-maven-plugin:pom:0.8.11 from/to central (https://repo.maven.apache.org/maven2): (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+> mvn -U -B clean compile --no-transfer-progress [almacén de certificados de Windows]
+[INFO] Compiling 51 source files with javac [debug release 17 module-path] to target\classes
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-11T20:23:40-04:00
+
+--- verificar_estructura.log ---
+> bash scripts/verificar_estructura.sh
+Iniciando verificación de conformidad con estructura Maven...
+✅ Validación de estructura Maven exitosa.
+Código de salida: 0
+
+--- pruebas-maven.log ---
+> mvn -B clean test --no-transfer-progress
+[ERROR]   ConexionDAOSQLiteTest.abrirEnMemoriaNoCreaNingunArchivoEnDisco:282 � InvalidPath Illegal char <:> at index 0: :memory:
+[ERROR] Tests run: 767, Failures: 0, Errors: 1, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Finished at: 2026-12-11T20:24:23-04:00
+Caused by: java.lang.IllegalArgumentException: Unsupported class file major version 69
+
+--- checkstyle.log ---
+> mvn -B checkstyle:check --no-transfer-progress
+[INFO] You have 0 Checkstyle violations.
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-11T20:25:01-04:00
+Advertencias en target/checkstyle-result.xml = 11522
+
+--- jacoco.log ---
+> mvn -B jacoco:report --no-transfer-progress
+[INFO] Analyzed bundle 'chuspadb' with 62 classes
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-11T20:24:45-04:00
+INSTRUCTION: 8159/16982 (48,04 %)
+LINE: 1861/4030 (46,18 %)
+
+--- jacoco-umbral.log ---
+> mvn -B jacoco:check@check --no-transfer-progress
+[WARNING] Rule violated for bundle chuspadb: instructions covered ratio is 0.48, but expected minimum is 0.60
+[INFO] BUILD FAILURE
+[INFO] Finished at: 2026-12-11T20:25:22-04:00
+
+--- verificar-paquetes-java.log ---
+> bash scripts/verificar-paquetes-java.sh
+Verificación fallida: se encontraron 79 discrepancia(s) en 84 archivo(s) .java.
+Código de salida: 1
+
+--- empaquetado.log ---
+> mvn -B package -DskipTests --no-transfer-progress
+[INFO] Tests are skipped.
+[INFO] Attaching shaded artifact.
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-11T20:26:01-04:00

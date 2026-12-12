@@ -1,0 +1,15 @@
+PRECONDICIÓN CREADA POR QA: datos precargados en un perfil temporal. Esta salida no demuestra guardado desde la aplicación.
+[
+  {
+    "id": "3bcf5500-020b-42a8-afce-32c161ee58e6",
+    "nombre": "smoke-sqlite",
+    "basedatos": "../../qa/smoke/smoke.db",
+    "tipoMotor": "SQLITE",
+    "host": null,
+    "puerto": null,
+    "usuario": null,
+    "password": null,
+    "usarSSL": false,
+    "etiquetas": []
+  }
+]
