@@ -30,7 +30,7 @@
 | Arranque | `mvn javafx:run` |
 | Base de datos | Archivo SQLite local `prueba-seg.db` (no requiere servidor) |
 | Credenciales | Contraseña ficticia `Secreto-Seg-123`; no usar contraseñas reales |
-| Sistema | Linux o macOS para `stat` y `grep` (en Windows, equivalentes de PowerShell) |
+| Sistema | Linux o macOS para `ls` y `grep` (en Windows, equivalentes de PowerShell: `Get-ChildItem`, `Select-String` e `icacls`) |
 
 Precondiciones generales:
 1. La aplicación abre sin errores en consola.
@@ -90,7 +90,8 @@ SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'tabla_borrar_seg
 ```bash
 cat ~/.chuspadb/conexiones.json
 grep -c "Secreto-Seg-123" ~/.chuspadb/conexiones.json
-stat -c '%a %U %n' ~/.chuspadb ~/.chuspadb/conexiones.json
+ls -ld ~/.chuspadb ~/.chuspadb/conexiones.json
+conexiones.json
 grep -rl "Secreto-Seg-123" ~/.ChuspaDB/logs/
 grep -rniE "password|contrase" ~/.ChuspaDB/logs/chuspadb.log
 ```
@@ -236,8 +237,8 @@ grep -rniE "password|contrase" ~/.ChuspaDB/logs/chuspadb.log
 - **Escenario:** Permisos restrictivos sobre `conexiones.json` y su directorio.
 - **Datos de entrada:** archivo creado en DB-SEC-12.
 - **Pasos:**
-  1. Ejecutar `stat -c '%a %U %n' ~/.chuspadb ~/.chuspadb/conexiones.json`.
-- **Resultado esperado:** el archivo tiene permisos `600` (solo el propietario) y el directorio `700`. Si el archivo muestra `644` o más permisivo, registrar **Falla**.
+  1. Ejecutar `ls -ld ~/.chuspadb ~/.chuspadb/conexiones.json` (funciona igual en Linux y macOS).
+- **Resultado esperado:** `ls -ld` muestra `-rw-------` para el archivo (equivale a 600, solo el propietario) y `drwx------` para el directorio (equivale a 700). Si el archivo muestra `-rw-r--r--` (644) o más permisivo, registrar **Falla**. En Windows no aplican los permisos POSIX: comprobar con `icacls "$env:USERPROFILE\.chuspadb\conexiones.json"` que solo tu usuario tenga acceso.
 
 ### DB-SEC-14
 - **Tipo:** Válido
