@@ -91,7 +91,6 @@ SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'tabla_borrar_seg
 cat ~/.chuspadb/conexiones.json
 grep -c "Secreto-Seg-123" ~/.chuspadb/conexiones.json
 ls -ld ~/.chuspadb ~/.chuspadb/conexiones.json
-conexiones.json
 grep -rl "Secreto-Seg-123" ~/.ChuspaDB/logs/
 grep -rniE "password|contrase" ~/.ChuspaDB/logs/chuspadb.log
 ```
