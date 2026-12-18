@@ -49,7 +49,7 @@ El conteo de columnas se verificará directamente en el visor tabular, ya que el
 ### Requisitos del entorno
 
 - Sistema operativo: Windows, Linux o macOS.
-- JDK 17 o superior.
+- JDK 25 requerido para ejecutar la aplicación con JavaFX 27.
 - Apache Maven 3.8 o superior.
 - Proyecto ChuspaDB actualizado desde la rama `dev`.
 - Base de datos SQLite en un archivo local.
@@ -58,18 +58,27 @@ El conteo de columnas se verificará directamente en el visor tabular, ya que el
 
 1. Abrir el proyecto ChuspaDB.
 2. Verificar que se encuentre trabajando sobre la rama `dev`.
-3. Comprobar la instalación de JDK y Maven.
-4. Abrir una terminal en la carpeta raíz del proyecto.
-5. Ejecutar el siguiente comando:
+3. Abrir una terminal en la carpeta raíz del proyecto.
+4. Comprobar la instalación de JDK 25 y Maven mediante los siguientes comandos:
+
+```bash
+java -version
+javac -version
+mvn -version
+```
+
+5. Verificar que Java y el compilador correspondan a la versión 25 y que Maven utilice el mismo JDK.
+6. Comprobar que la variable de entorno `JAVA_HOME` apunte al directorio de instalación del JDK 25.
+7. Ejecutar el siguiente comando para iniciar la aplicación:
 
 ```bash
 mvn javafx:run
 ```
 
-6. Esperar que se abra la aplicación.
-7. Crear o seleccionar una conexión SQLite utilizando un archivo local.
-8. Abrir la conexión y verificar que el editor SQL esté disponible.
-9. Abrir el panel de resultados y el panel de estadísticas.
+8. Esperar que se abra la ventana principal de ChuspaDB.
+9. Crear o seleccionar una conexión SQLite utilizando un archivo local.
+10. Abrir la conexión y verificar que el editor SQL esté disponible.
+11. Comprobar que el visor de resultados y el panel de estadísticas estén disponibles.
 
 ### Consideraciones
 
