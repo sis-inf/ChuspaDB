@@ -57,7 +57,7 @@ El flujo cubierto comprende la escritura de una consulta en el editor, su envío
 ### Entorno de pruebas
 
 - Sistema operativo: Windows 10/11, Linux o macOS.
-- JDK: versión 17 o superior.
+- JDK: versión 25.
 - Maven: versión 3.8 o superior.
 - Rama del repositorio: `dev`.
 - Motor de base de datos: SQLite.
@@ -66,7 +66,7 @@ El flujo cubierto comprende la escritura de una consulta en el editor, su envío
 
 ### Precondiciones
 
-1. Disponer de JDK 17 o superior instalado.
+1. Disponer de JDK 25 instalado.
 2. Disponer de Maven 3.8 o superior.
 3. Obtener el repositorio ChuspaDB y utilizar la rama `dev`.
 4. Registrar el SHA del commit utilizado para las pruebas.
