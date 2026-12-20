@@ -16,7 +16,7 @@ En este capítulo aprenderás a:
 
 - Tener ChuspaDB instalado y funcionando.
 - Contar con una conexión a una base de datos de prueba.
-- Tener instalado JDK con JShell y Maven.
+- Tener instalado JDK 25 con JShell y Maven (la versión de JavaFX utilizada en `dev` requiere JDK 25 como mínimo).
 - Disponer de permisos para realizar las operaciones correspondientes.
 
 ## 2. Explicación detallada paso a paso
@@ -26,7 +26,7 @@ En este capítulo aprenderás a:
 La generación de sentencias se realiza mediante JShell utilizando las herramientas incluidas en el proyecto. El editor SQL de ChuspaDB permite revisar y ejecutar las sentencias obtenidas.
 
 1. Abrir PowerShell en la carpeta del proyecto donde se encuentra el archivo `pom.xml`.
-2. Ejecutar los siguientes comandos:
+2. Comprobar que `java -version` y `mvn -version` muestran Java 25 y que Maven está disponible. Ejecutar los siguientes comandos:
 
 ```powershell
 mvn compile dependency:build-classpath "-Dmdep.outputFile=target/cp.txt"
@@ -55,7 +55,7 @@ System.out.println(cfg.getBasedatos());
 
 ```java
 try (var db = dao.abrir(cfg); var st = db.createStatement()) {
-    st.execute("CREATE TABLE productos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL)");
+    st.execute("CREATE TABLE IF NOT EXISTS productos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL)");
 }
 ```
 
@@ -317,7 +317,7 @@ En la captura se observa la conexión Tienda activa, el editor SQL con la senten
 
 ![Resultado de la ejecución de CREATE TABLE en ChuspaDB](./captura-02-creacion.png)
 
-El panel inferior muestra 0 filas afectadas. Este resultado es normal porque se creó una tabla vacía. El panel de estadísticas registra una consulta exitosa y ninguna consulta fallida.
+El panel inferior muestra 0 filas afectadas (16 ms en esta ejecución). Este resultado es normal porque se creó una tabla vacía. El panel de estadísticas registra una consulta exitosa y ninguna consulta fallida.
 
 7. Pulsar **Limpiar**.
 8. Ejecutar la siguiente consulta para verificar la creación de la tabla.
@@ -335,7 +335,7 @@ WHERE type = 'table' AND name = 'productos_copia';
 
 ![Verificación de la existencia de productos_copia en SQLite](./captura-03-verificacion.png)
 
-La cuadrícula de resultados muestra una fila con el nombre productos_copia, confirmando que la tabla fue creada correctamente en la base de datos activa.
+La cuadrícula de resultados muestra una fila con el nombre productos_copia, confirmando que la tabla fue creada correctamente en la base de datos activa. El panel de estadísticas registra dos consultas exitosas y cero fallidas.
 
 ### Ejemplo 2. Insertar, consultar, modificar y eliminar un producto
 
@@ -361,7 +361,7 @@ INSERT INTO productos (id, nombre)
 VALUES (1, 'Cuaderno');
 ```
 
-Resultado esperado: un registro insertado.
+Resultado esperado: un registro insertado. Ejecutar INSERT una sola vez; si el identificador 1 ya existe por una práctica anterior, comprobar el registro con SELECT antes de continuar.
 
 #### Paso 2. Consultar el producto
 
@@ -379,7 +379,7 @@ Resultado obtenido:
 
 ![Consulta SELECT mostrando el producto Cuaderno registrado en la tabla productos](./captura-04-consulta.png)
 
-La captura muestra la consulta SELECT en el editor y el resultado en la parte inferior. Se observa una fila con el identificador 1 y el nombre Cuaderno.
+La captura muestra la consulta SELECT en el editor y el resultado en la parte inferior. Se observa una fila con el identificador 1 y el nombre Cuaderno. Las estadísticas muestran tres consultas exitosas y una fallida. La barra inferior conserva el mensaje de clave primaria duplicada de un intento previo de repetir el INSERT; la consulta SELECT devolvió correctamente el registro existente. No se debe repetir el INSERT con el mismo identificador.
 
 #### Paso 3. Modificar el producto
 
