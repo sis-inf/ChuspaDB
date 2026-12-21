@@ -1,12 +1,10 @@
-package edu.sisinf.estante.config;
+package edu.sisinf.chuspadb.config;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import edu.sisinf.chuspadb.config.ConfiguracionApp;
 
 import java.io.File;
 import java.io.IOException;
