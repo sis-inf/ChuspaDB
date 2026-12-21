@@ -1,5 +1,6 @@
 package edu.sisinf.chuspadb.controller;
 
+import java.util.Locale;
 import edu.sisinf.chuspadb.core.ErrorConexion;
 import edu.sisinf.chuspadb.core.ErrorQuery;
 import edu.sisinf.chuspadb.modelo.Conexion;
@@ -173,7 +174,7 @@ public class PanelArbolConexionesController {
         restaurarHijos(raiz);
 
         if (filtro == null || filtro.isBlank()) return;
-        filtrarHijos(raiz, filtro.toLowerCase().trim());
+        filtrarHijos(raiz, filtro.toLowerCase(Locale.ROOT).trim());
     }
 
     private boolean filtrarHijos(TreeItem<Object> item, String termino) {
@@ -206,7 +207,7 @@ public class PanelArbolConexionesController {
 
     private boolean coincide(TreeItem<Object> item, String termino) {
         Object valor = item.getValue();
-        return valor != null && valor.toString().toLowerCase().contains(termino);
+        return valor != null && valor.toString().toLowerCase(Locale.ROOT).contains(termino);
     }
 
     private void manejarErrorBaseDatos(String contexto, Throwable error, TreeItem<Object> nodoAfectado) {
