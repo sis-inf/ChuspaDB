@@ -16,6 +16,8 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.CodeSource;
+import java.util.Locale;
+
 
 /**
  * Centraliza los paths de la aplicacion ChuspaDB.
@@ -129,14 +131,52 @@ public class ConfiguracionApp {
         }
     }
     private static boolean modoPortable() {
-        if (!fuenteEsJar()) {
-            return false;
-        }
-        Path flag = directorioEjecutable().resolve(PORTABLE_FLAG);
-        boolean activo = Files.exists(flag);
-        logger.debug("Verificacion de modo portable (flag={}): {}", flag, activo);
-        return activo;
+    if (!fuenteEsJar()) {
+        return false;
     }
+
+    Path flagJar = directorioEjecutable().resolve(PORTABLE_FLAG);
+    boolean activoJar = Files.exists(flagJar);
+    logger.debug(
+            "Verificacion de modo portable junto al JAR (flag={}): {}",
+            flagJar,
+            activoJar);
+
+    String rutaJpackage = System.getProperty("jpackage.app-path");
+    if (rutaJpackage == null) {
+        return activoJar;
+    }
+
+    try {
+        Path directorioJpackage = Paths.get(rutaJpackage)
+                .toAbsolutePath()
+                .normalize()
+                .getParent();
+
+        if (directorioJpackage == null) {
+            logger.debug(
+                    "No se pudo determinar el directorio padre de jpackage.app-path: {}",
+                    rutaJpackage);
+            return activoJar;
+        }
+
+        Path flagJpackage = directorioJpackage.resolve(PORTABLE_FLAG);
+        boolean activoJpackage = Files.exists(flagJpackage);
+        logger.debug(
+                "Verificacion de modo portable junto al ejecutable jpackage (flag={}): {}",
+                flagJpackage,
+                activoJpackage);
+
+        return activoJar || activoJpackage;
+    } catch (InvalidPathException e) {
+        logger.debug(
+                "Ruta jpackage.app-path invalida; se conserva la comprobacion junto al JAR: {}",
+                rutaJpackage,
+                e);
+        return activoJar;
+    }
+}
+
 
     private static boolean fuenteEsJar() {
         URL ubicacion = obtenerUbicacionCodeSource();
@@ -146,7 +186,7 @@ public class ConfiguracionApp {
         }
         try {
             String ruta = ubicacion.toURI().toString();
-            return ruta.toLowerCase().endsWith(".jar");
+            return ruta.toLowerCase(Locale.ROOT).endsWith(".jar");
         } catch (URISyntaxException e) {
             logger.error("URI invalida en CodeSource de ConfiguracionApp: {}", ubicacion, e);
             throw new IllegalStateException("No se pudo interpretar la ubicacion del ejecutable.", e);
