@@ -1,5 +1,6 @@
 package edu.sisinf.chuspadb.controller;
 
+import java.util.Locale;
 import edu.sisinf.chuspadb.core.ErrorConexion;
 import edu.sisinf.chuspadb.core.ErrorQuery;
 import javafx.application.Platform;
@@ -208,7 +209,7 @@ public class BarraEstadoController {
         if (texto.isEmpty()) {
             return;
         }
-        String lower = texto.toLowerCase();
+        String lower = texto.toLowerCase(Locale.ROOT);
         if (lower.contains("conexión") || lower.contains("conexion") || lower.contains("conectar")
                 || lower.contains("timeout") || lower.contains("driver")) {
             logger.error("Fallo de conexión reportado a BarraEstadoController: {}", texto);
