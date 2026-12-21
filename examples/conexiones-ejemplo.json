@@ -2,17 +2,34 @@
     {
         "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
         "nombre": "Base de prueba SQLite",
-        "tipo": "sqlite",
-        "archivo": "prueba.db"
+        "tipoMotor": "SQLITE",
+        "basedatos": "prueba.db",
+        "password": "",
+        "usarSSL": false,
+        "etiquetas": ["local", "pruebas"]
     },
     {
         "id": "550e8400-e29b-41d4-a716-446655440000",
         "nombre": "MySQL local",
-        "tipo": "mysql",
+        "tipoMotor": "MYSQL",
         "host": "localhost",
         "puerto": 3306,
-        "baseDatos": "chuspadb_demo",
+        "basedatos": "chuspadb_demo",
         "usuario": "root",
-        "password": ""
+        "password": "",
+        "usarSSL": false,
+        "etiquetas": ["local", "desarrollo"]
+    },
+    {
+        "id": "3f2504e0-4f89-11d3-9a0c-0305e82c3301",
+        "nombre": "PostgreSQL local",
+        "tipoMotor": "POSTGRESQL",
+        "host": "localhost",
+        "puerto": 5432,
+        "basedatos": "chuspadb_demo",
+        "usuario": "postgres",
+        "password": "",
+        "usarSSL": false,
+        "etiquetas": ["local", "desarrollo"]
     }
 ]
