@@ -31,6 +31,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -439,7 +440,7 @@ public class PanelResultadoQueryController {
         String detalle = (mensajeBruto != null && !mensajeBruto.isBlank())
                 ? mensajeBruto.trim()
                 : "Fallo desconocido al ejecutar la consulta SQL.";
-        String lower = detalle.toLowerCase();
+        String lower = detalle.toLowerCase(Locale.ROOT);
 
         if (lower.contains("errorconexion") || lower.contains("conexión") || lower.contains("conexion")
                 || lower.contains("conectar") || lower.contains("timeout") || lower.contains("08001")) {
