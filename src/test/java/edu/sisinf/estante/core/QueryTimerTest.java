@@ -1,10 +1,8 @@
-package edu.sisinf.estante.core;
+package edu.sisinf.chuspadb.core;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import edu.sisinf.chuspadb.core.QueryTimer;
 import org.junit.jupiter.api.Test;
 
 class QueryTimerTest {
