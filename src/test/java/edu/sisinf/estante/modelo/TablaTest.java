@@ -1,7 +1,5 @@
-package edu.sisinf.estante.modelo;
+package edu.sisinf.chuspadb.modelo;
 
-import edu.sisinf.chuspadb.modelo.ColumnaInfo;
-import edu.sisinf.chuspadb.modelo.Tabla;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
