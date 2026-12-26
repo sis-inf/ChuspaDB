@@ -13,17 +13,23 @@ import edu.sisinf.chuspadb.servicio.EjecutorQuery;
 import edu.sisinf.chuspadb.servicio.EjecutorQueryAsync;
 import edu.sisinf.chuspadb.servicio.ExploradorEsquemas;
 import edu.sisinf.chuspadb.servicio.ExportadorCSV;
+import edu.sisinf.chuspadb.servicio.HistorialQuerys;
 import edu.sisinf.chuspadb.util.SqlValidator;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javafx.application.Application;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TreeItem;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.Pane;
 import javafx.stage.FileChooser;
 import javafx.stage.Modality;
@@ -49,6 +55,8 @@ public class App extends Application {
     private PanelEditorSQLController editorController;
     private PanelResultadoQueryController resultadoController;
     private PanelEstadisticasController estadisticasController;
+    private final HistorialQuerys historialQuerys = new HistorialQuerys();
+    private PanelHistorialController historialController;
     private BarraEstadoController barraEstadoController;
 
     private IRepositorioConexiones repositorio;
@@ -115,6 +123,7 @@ public class App extends Application {
         cargarPanelEstadisticas(principalController);
 
         cargarBarraEstado(principalController);
+        cargarPanelHistorial(principalController);
 
         conectarHandlers(stage, principalController);
 
@@ -241,6 +250,36 @@ public class App extends Application {
         );
         principal.getContenedorEstadisticas().getChildren().add(root);
         logger.debug("Panel de estadísticas cargado.");
+    }
+
+    private void cargarPanelHistorial(VentanaPrincipalController principal) throws Exception {
+        URL recurso = Objects.requireNonNull(
+                getClass().getResource("/fxml/PanelHistorial.fxml"),
+                "No se encontró /fxml/PanelHistorial.fxml"
+        );
+        FXMLLoader loader = new FXMLLoader(recurso);
+        Parent root = loader.load();
+        historialController = loader.getController();
+        historialController.setOnError(barraEstadoController::setMensaje);
+        historialController.setOnQuerySeleccionada(sql -> {
+            ClipboardContent contenido = new ClipboardContent();
+            contenido.putString(sql);
+            boolean copiada = Clipboard.getSystemClipboard().setContent(contenido);
+            barraEstadoController.setMensaje(copiada
+                    ? "Consulta copiada al portapapeles." : "No se pudo copiar la consulta.");
+        });
+        historialController.getBotonLimpiar().addEventHandler(
+                ActionEvent.ACTION, evento -> historialQuerys.limpiar()
+        );
+        historialController.cargarHistorial(historialQuerys.obtenerTodos());
+
+        Pane contenedor = principal.getContenedorEstadisticas();
+        TabPane paneles = new TabPane(
+                new Tab("Estadísticas", contenedor.getChildren().remove(0)),
+                new Tab("Historial", root)
+        );
+        paneles.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        contenedor.getChildren().add(paneles);
     }
 
     private void conectarHandlers(
@@ -480,12 +519,26 @@ public class App extends Application {
         }
         
         logger.debug("Enviando consulta SQL a ejecución asíncrona.");
+        String baseDatos = conexionInfoActiva.getBasedatos();
+        long inicio = System.nanoTime();
         ejecutorQueryAsync.ejecutar(
                 sql,
                 conexionInfoActiva,
                 daoActivo,
-                this::manejarResultadoQuery,
-                this::manejarErrorQuery
+                resultado -> {
+                    manejarResultadoQuery(resultado);
+                    historialQuerys.agregar(sql, baseDatos, resultado.getTiempoMs(),
+                            resultado.getTipo() != ResultadoQuery.Tipo.ERROR);
+                    historialController.cargarHistorial(historialQuerys.obtenerTodos());
+                },
+                error -> {
+                    long tiempoMs = (System.nanoTime() - inicio) / 1_000_000;
+                    manejarErrorQuery(error);
+                    if (!(error instanceof EjecutorQueryAsync.ConsultaCancelada)) {
+                        historialQuerys.agregar(sql, baseDatos, tiempoMs, false);
+                        historialController.cargarHistorial(historialQuerys.obtenerTodos());
+                    }
+                }
         );
     }
 
