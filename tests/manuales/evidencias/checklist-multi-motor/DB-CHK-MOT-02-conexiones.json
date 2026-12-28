@@ -1,0 +1,81 @@
+[ {
+  "id" : "0feb493c-3fd3-4e22-ac96-f920cbb64365",
+  "nombre" : "chk-sqlite",
+  "host" : "",
+  "puerto" : null,
+  "basedatos" : "/tmp/chk-multimotor.db",
+  "usuario" : "",
+  "tipoMotor" : "SQLITE",
+  "usarSSL" : false,
+  "etiquetas" : [ ]
+}, {
+  "id" : "618d33a7-59f5-441e-ad37-fffb2af8ea29",
+  "nombre" : "chk-sqlite",
+  "host" : "",
+  "puerto" : null,
+  "basedatos" : "/tmp/chk-multimotor.db",
+  "usuario" : "",
+  "tipoMotor" : "SQLITE",
+  "usarSSL" : false,
+  "etiquetas" : [ ]
+}, {
+  "id" : "a39363c7-3381-4b64-80d8-c9e28541ec5e",
+  "nombre" : "chk-mysql",
+  "host" : "127.0.0.1",
+  "puerto" : 3306,
+  "basedatos" : "chuspa_chk",
+  "usuario" : "chk_user",
+  "tipoMotor" : "MYSQL",
+  "usarSSL" : false,
+  "etiquetas" : [ ]
+}, {
+  "id" : "94f894db-bb9b-45b8-a13d-65c0a8e15185",
+  "nombre" : "chk-pg",
+  "host" : "127.0.0.1",
+  "puerto" : null,
+  "basedatos" : "chuspa_chk",
+  "usuario" : "chk_user",
+  "tipoMotor" : "POSTGRESQL",
+  "usarSSL" : false,
+  "etiquetas" : [ ]
+}, {
+  "id" : "26f18432-6bbe-47ea-9211-0d24825a50d8",
+  "nombre" : "mal-sqlite",
+  "host" : "",
+  "puerto" : null,
+  "basedatos" : "/ruta/inexistente/chk.db",
+  "usuario" : "",
+  "tipoMotor" : "SQLITE",
+  "usarSSL" : false,
+  "etiquetas" : [ ]
+}, {
+  "id" : "245cd36c-44d3-40c2-abce-469f939c9db5",
+  "nombre" : "mal-mysql",
+  "host" : "127.0.0.1",
+  "puerto" : 3306,
+  "basedatos" : "chuspa_chk",
+  "usuario" : "chk_user",
+  "tipoMotor" : "MYSQL",
+  "usarSSL" : false,
+  "etiquetas" : [ ]
+}, {
+  "id" : "5992321e-cf05-4569-91a4-65911787a9c5",
+  "nombre" : "mal-pg",
+  "host" : "127.0.0.1",
+  "puerto" : null,
+  "basedatos" : "chuspa_chk",
+  "usuario" : "chk_user",
+  "tipoMotor" : "POSTGRESQL",
+  "usarSSL" : false,
+  "etiquetas" : [ ]
+}, {
+  "id" : "57f29e16-edcc-479b-a511-0472e237c703",
+  "nombre" : "mal-pg",
+  "host" : "127.0.0.1",
+  "puerto" : 5999,
+  "basedatos" : "chuspa_chk",
+  "usuario" : "chk_user",
+  "tipoMotor" : "POSTGRESQL",
+  "usarSSL" : false,
+  "etiquetas" : [ ]
+} ]
