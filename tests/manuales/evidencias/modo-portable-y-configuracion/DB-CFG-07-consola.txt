@@ -1,0 +1,177 @@
+== DB-CFG-07  Sat Dec 26 20:31:58 -04 2026  SHA 1a3afa0
+/tmp/chuspadb-cfg-30pMJK/home/.chuspadb/conexiones.json (16 bytes)
+37c9d1cc86993e8d9a47e55ada9f3489fdc0bd67f39f5c9978035f36d43994ef  /tmp/chuspadb-cfg-30pMJK/home/.chuspadb/conexiones.json
+{"conexiones": [
+--- inicio M (cierra la ventana para continuar)
+NOTE: Picked up JDK_JAVA_OPTIONS: -Duser.home=/tmp/chuspadb-cfg-30pMJK/home
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ------------------------< edu.sisinf:chuspadb >-------------------------
+[INFO] Building chuspadb 0.1.0
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] >>> javafx-maven-plugin:0.0.8:run (default-cli) > process-classes @ chuspadb >>>
+[INFO]
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ chuspadb ---
+[INFO] argLine set to -javaagent:/tmp/chuspadb-cfg-30pMJK/home/.m2/repository/org/jacoco/org.jacoco.agent/0.8.11/org.jacoco.agent-0.8.11-runtime.jar=destfile=/home/jhasct/Proyectos/ChuspaDB/target/jacoco.exec
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ chuspadb ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 14 resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.16.0:compile (default-compile) @ chuspadb ---
+[WARNING] ******************************************************************************************************************************************************************************
+[WARNING] * Required filename-based automodules detected: [mysql-connector-j-26.10.0.jar, commons-math3-3.6.1.jar]. Please don't publish this project to a public artifact repository! *
+[WARNING] ******************************************************************************************************************************************************************************
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 51 source files with javac [debug release 17 module-path] to target/classes
+[INFO] /home/jhasct/Proyectos/ChuspaDB/src/main/java/edu/sisinf/estante/controller/PanelArbolConexionesController.java: /home/jhasct/Proyectos/ChuspaDB/src/main/java/edu/sisinf/estante/controller/PanelArbolConexionesController.java uses unchecked or unsafe operations.
+[INFO] /home/jhasct/Proyectos/ChuspaDB/src/main/java/edu/sisinf/estante/controller/PanelArbolConexionesController.java: Recompile with -Xlint:unchecked for details.
+[INFO]
+[INFO] <<< javafx-maven-plugin:0.0.8:run (default-cli) < process-classes @ chuspadb <<<
+[INFO]
+[INFO]
+[INFO] --- javafx-maven-plugin:0.0.8:run (default-cli) @ chuspadb ---
+[WARNING] Required filename-based automodules detected. Please don't publish this project to a public artifact repository!
+[WARNING] Module name not found in <mainClass>. Module name will be assumed from module-info.java
+NOTE: Picked up JDK_JAVA_OPTIONS: -Duser.home=/tmp/chuspadb-cfg-30pMJK/home
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.glass.utils.NativeLibLoader in module javafx.graphics (file:/tmp/chuspadb-cfg-30pMJK/home/.m2/repository/org/openjfx/javafx-graphics/27.0.1/javafx-graphics-27.0.1-linux.jar)
+WARNING: Use --enable-native-access=javafx.graphics to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+2026-12-26T20:33:06.866-04:00 WARN  [JavaFX Application Thread] e.s.c.c.PanelEditorSQLController - No se encontró la hoja de estilos /css/chuspadb.css en PanelEditorSQLController.
+Exception in Application start method
+2026-12-26T20:33:07.993-04:00 ERROR [main] edu.sisinf.chuspadb.Launcher - Error al iniciar ChuspaDB
+java.lang.RuntimeException: Exception in Application start method
+	at javafx.graphics@27.0.1/com.sun.javafx.application.LauncherImpl.launchApplication1(LauncherImpl.java:899)
+	at javafx.graphics@27.0.1/com.sun.javafx.application.LauncherImpl.lambda$launchApplication$0(LauncherImpl.java:202)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: edu.sisinf.chuspadb.core.ErrorPersistencia: Error al leer conexiones
+	at edu.sisinf.chuspadb@0.1.0/edu.sisinf.chuspadb.dao.RepositorioConexionesJSON.listar(RepositorioConexionesJSON.java:50)
+	at edu.sisinf.chuspadb@0.1.0/edu.sisinf.chuspadb.App.start(App.java:122)
+	at javafx.graphics@27.0.1/com.sun.javafx.application.LauncherImpl.lambda$launchApplication1$4(LauncherImpl.java:845)
+	at javafx.graphics@27.0.1/com.sun.javafx.application.PlatformImpl.lambda$runAndWait$0(PlatformImpl.java:449)
+	at javafx.graphics@27.0.1/com.sun.javafx.application.PlatformImpl.lambda$runLater$0(PlatformImpl.java:424)
+	at javafx.graphics@27.0.1/com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at javafx.graphics@27.0.1/com.sun.glass.ui.gtk.GtkApplication._runLoop(Native Method)
+	at javafx.graphics@27.0.1/com.sun.glass.ui.gtk.GtkApplication.lambda$runLoop$0(GtkApplication.java:242)
+	... 1 common frames omitted
+Caused by: com.fasterxml.jackson.databind.exc.MismatchedInputException: Cannot deserialize value of type `edu.sisinf.chuspadb.modelo.Conexion[]` from Object value (token `JsonToken.START_OBJECT`)
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.exc.MismatchedInputException.from(MismatchedInputException.java:72)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.DeserializationContext.reportInputMismatch(DeserializationContext.java:1814)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.DeserializationContext.handleUnexpectedToken(DeserializationContext.java:1588)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.DeserializationContext.handleUnexpectedToken(DeserializationContext.java:1535)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.deser.std.ObjectArrayDeserializer.handleNonArray(ObjectArrayDeserializer.java:413)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.deser.std.ObjectArrayDeserializer.deserialize(ObjectArrayDeserializer.java:200)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.deser.DefaultDeserializationContext.readRootValue(DefaultDeserializationContext.java:342)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.ObjectMapper._readMapAndClose(ObjectMapper.java:5052)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.ObjectMapper.readValue(ObjectMapper.java:3991)
+	at edu.sisinf.chuspadb@0.1.0/edu.sisinf.chuspadb.dao.RepositorioConexionesJSON.listar(RepositorioConexionesJSON.java:44)
+	... 8 common frames omitted
+Exception in thread "main" java.lang.RuntimeException: Exception in Application start method
+	at javafx.graphics@27.0.1/com.sun.javafx.application.LauncherImpl.launchApplication1(LauncherImpl.java:899)
+	at javafx.graphics@27.0.1/com.sun.javafx.application.LauncherImpl.lambda$launchApplication$0(LauncherImpl.java:202)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: edu.sisinf.chuspadb.core.ErrorPersistencia: Error al leer conexiones
+	at edu.sisinf.chuspadb@0.1.0/edu.sisinf.chuspadb.dao.RepositorioConexionesJSON.listar(RepositorioConexionesJSON.java:50)
+	at edu.sisinf.chuspadb@0.1.0/edu.sisinf.chuspadb.App.start(App.java:122)
+	at javafx.graphics@27.0.1/com.sun.javafx.application.LauncherImpl.lambda$launchApplication1$4(LauncherImpl.java:845)
+	at javafx.graphics@27.0.1/com.sun.javafx.application.PlatformImpl.lambda$runAndWait$0(PlatformImpl.java:449)
+	at javafx.graphics@27.0.1/com.sun.javafx.application.PlatformImpl.lambda$runLater$0(PlatformImpl.java:424)
+	at javafx.graphics@27.0.1/com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at javafx.graphics@27.0.1/com.sun.glass.ui.gtk.GtkApplication._runLoop(Native Method)
+	at javafx.graphics@27.0.1/com.sun.glass.ui.gtk.GtkApplication.lambda$runLoop$0(GtkApplication.java:242)
+	... 1 more
+Caused by: com.fasterxml.jackson.databind.exc.MismatchedInputException: Cannot deserialize value of type `edu.sisinf.chuspadb.modelo.Conexion[]` from Object value (token `JsonToken.START_OBJECT`)
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.exc.MismatchedInputException.from(MismatchedInputException.java:72)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.DeserializationContext.reportInputMismatch(DeserializationContext.java:1814)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.DeserializationContext.handleUnexpectedToken(DeserializationContext.java:1588)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.DeserializationContext.handleUnexpectedToken(DeserializationContext.java:1535)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.deser.std.ObjectArrayDeserializer.handleNonArray(ObjectArrayDeserializer.java:413)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.deser.std.ObjectArrayDeserializer.deserialize(ObjectArrayDeserializer.java:200)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.deser.DefaultDeserializationContext.readRootValue(DefaultDeserializationContext.java:342)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.ObjectMapper._readMapAndClose(ObjectMapper.java:5052)
+	at com.fasterxml.jackson.databind@2.22.2/com.fasterxml.jackson.databind.ObjectMapper.readValue(ObjectMapper.java:3991)
+	at edu.sisinf.chuspadb@0.1.0/edu.sisinf.chuspadb.dao.RepositorioConexionesJSON.listar(RepositorioConexionesJSON.java:44)
+	... 8 more
+[ERROR] Command execution failed.
+org.apache.commons.exec.ExecuteException: Process exited with an error: 1 (Exit value: 1)
+    at org.apache.commons.exec.DefaultExecutor.executeInternal (DefaultExecutor.java:404)
+    at org.apache.commons.exec.DefaultExecutor.execute (DefaultExecutor.java:166)
+    at org.openjfx.JavaFXBaseMojo.executeCommandLine (JavaFXBaseMojo.java:567)
+    at org.openjfx.JavaFXBaseMojo.executeCommandLine (JavaFXBaseMojo.java:434)
+    at org.openjfx.JavaFXRunMojo.execute (JavaFXRunMojo.java:105)
+    at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo (DefaultBuildPluginManager.java:137)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2 (MojoExecutor.java:370)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute (MojoExecutor.java:351)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:215)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:171)
+    at org.apache.maven.lifecycle.internal.MojoExecutor.execute (MojoExecutor.java:163)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:117)
+    at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject (LifecycleModuleBuilder.java:81)
+    at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build (SingleThreadedBuilder.java:56)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:128)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:298)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:192)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:105)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:960)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:293)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:196)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:104)
+    at java.lang.reflect.Method.invoke (Method.java:565)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:283)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:226)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:407)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:348)
+org.apache.commons.exec.ExecuteException: Process exited with an error: 1 (Exit value: 1)
+	at org.apache.commons.exec.DefaultExecutor.executeInternal(DefaultExecutor.java:404)
+	at org.apache.commons.exec.DefaultExecutor.execute(DefaultExecutor.java:166)
+	at org.openjfx.JavaFXBaseMojo.executeCommandLine(JavaFXBaseMojo.java:567)
+	at org.openjfx.JavaFXBaseMojo.executeCommandLine(JavaFXBaseMojo.java:434)
+	at org.openjfx.JavaFXRunMojo.execute(JavaFXRunMojo.java:105)
+	at org.apache.maven.plugin.DefaultBuildPluginManager.executeMojo(DefaultBuildPluginManager.java:137)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute2(MojoExecutor.java:370)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.doExecute(MojoExecutor.java:351)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:215)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:171)
+	at org.apache.maven.lifecycle.internal.MojoExecutor.execute(MojoExecutor.java:163)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:117)
+	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:81)
+	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:56)
+	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:128)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:298)
+	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:192)
+	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:105)
+	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:960)
+	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:293)
+	at org.apache.maven.cli.MavenCli.main(MavenCli.java:196)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:283)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:226)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:407)
+	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:348)
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  58.169 s
+[INFO] Finished at: 2026-12-26T20:33:08-04:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.openjfx:javafx-maven-plugin:0.0.8:run (default-cli) on project chuspadb: Error: Command execution failed. Process exited with an error: 1 (Exit value: 1) -> [Help 1]
+[ERROR]
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR]
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException
+salida=1
+/tmp/chuspadb-cfg-30pMJK/home/.chuspadb/conexiones.json (16 bytes)
+37c9d1cc86993e8d9a47e55ada9f3489fdc0bd67f39f5c9978035f36d43994ef  /tmp/chuspadb-cfg-30pMJK/home/.chuspadb/conexiones.json
+{"conexiones": [
