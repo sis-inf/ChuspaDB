@@ -44,9 +44,10 @@ jobs:
         uses: github/codeql-action/init@v4
         with:
           languages: java
+          build-mode: manual
 
-      - name: Compilar proyecto (CodeQL Autobuild)
-        uses: github/codeql-action/autobuild@v4
+      - name: Compilar proyecto (CodeQL Maven)
+        run: mvn -B --no-transfer-progress -DskipTests -Dmaven.wagon.http.retryHandler.count=3 compile
 
       - name: Análisis de CodeQL
         uses: github/codeql-action/analyze@v4
