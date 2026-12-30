@@ -2,6 +2,7 @@ package edu.sisinf.chuspadb.modelo;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class ResultadoQuery {
 
@@ -29,7 +30,8 @@ public class ResultadoQuery {
     public ResultadoQuery(List<String> columnas) {
         this();
         this.tipo = Tipo.LECTURA;
-        this.columnas = new ArrayList<>(columnas);
+        this.columnas = new ArrayList<>(
+                Objects.requireNonNull(columnas, "columnas no puede ser nulo"));
     }
 
     public static ResultadoQuery deLectura(
@@ -39,7 +41,8 @@ public class ResultadoQuery {
     ) {
         ResultadoQuery resultado = new ResultadoQuery();
         resultado.tipo = Tipo.LECTURA;
-        resultado.columnas = columnas;
+        resultado.columnas = new ArrayList<>(
+                Objects.requireNonNull(columnas, "columnas no puede ser nulo"));
         if (filas == null) {
             resultado.filas = new ArrayList<>();
         } else {
@@ -115,5 +118,47 @@ public class ResultadoQuery {
 
     public String getMensaje() {
         return mensaje;
+    }
+
+    @Override
+    public boolean equals(Object otro) {
+        if (this == otro) {
+            return true;
+        }
+        if (!(otro instanceof ResultadoQuery que)) {
+            return false;
+        }
+        return filasAfectadas == que.filasAfectadas
+                && tiempoMs == que.tiempoMs
+                && totalFilas == que.totalFilas
+                && tipo == que.tipo
+                && Objects.equals(columnas, que.columnas)
+                && Objects.equals(filas, que.filas)
+                && Objects.equals(mensaje, que.mensaje);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(
+                tipo,
+                columnas,
+                filas,
+                filasAfectadas,
+                tiempoMs,
+                mensaje,
+                totalFilas);
+    }
+
+    @Override
+    public String toString() {
+        return "ResultadoQuery["
+                + "tipo=" + tipo
+                + ", columnas=" + columnas
+                + ", filas=" + filas
+                + ", filasAfectadas=" + filasAfectadas
+                + ", tiempoMs=" + tiempoMs
+                + ", mensaje=" + mensaje
+                + ", totalFilas=" + totalFilas
+                + "]";
     }
 }

@@ -1,0 +1,675 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Contrato de diseño. El servidor MCP aún no está implementado (ver docs/servidor-mcp.md). Cada herramienta es autocontenida: su inputSchema y outputSchema no usan referencias externas.",
+  "nombre": "chuspadb-mcp-solo-lectura",
+  "version": "0.1.0",
+  "descripcion": "Herramientas MCP de inspección de solo lectura para ChuspaDB.",
+  "protocolo": "Model Context Protocol",
+  "referencias": [
+    "docs/servidor-mcp.md",
+    "docs/ia/guia-asistente-sql-seguro.md",
+    "data/schemas/conexiones.schema.json"
+  ],
+  "politicas": {
+    "solo_lectura": true,
+    "desactivado_por_defecto": true,
+    "max_rows": {
+      "minimo": 1,
+      "maximo": 1000,
+      "por_defecto_recomendado": 100,
+      "obligatorio_en": [
+        "ejecutar_select_solo_lectura"
+      ]
+    },
+    "sentencias_permitidas": [
+      "SELECT"
+    ],
+    "sentencias_rechazadas": [
+      "INSERT",
+      "UPDATE",
+      "DELETE",
+      "CREATE",
+      "DROP",
+      "ALTER",
+      "TRUNCATE",
+      "GRANT",
+      "REVOKE",
+      "PRAGMA",
+      "CALL",
+      "EXEC",
+      "múltiples sentencias",
+      "sentencia vacía o desconocida"
+    ],
+    "credenciales": {
+      "regla": "Ninguna respuesta de ninguna herramienta puede contener credenciales.",
+      "campos_prohibidos_en_respuestas": [
+        "password",
+        "usuario",
+        "token",
+        "secreto",
+        "api_key",
+        "cadena_conexion"
+      ],
+      "valor_de_redaccion": "[REDACTADO]",
+      "patrones_de_columna_a_redactar": [
+        "(?i)pass(word|wd)?",
+        "(?i)contrase(ñ|n)a",
+        "(?i)secret",
+        "(?i)token",
+        "(?i)api[_-]?key",
+        "(?i)hash"
+      ]
+    },
+    "codigos_de_error": [
+      "CONEXION_NO_ENCONTRADA",
+      "PARAMETROS_INVALIDOS",
+      "MAX_ROWS_REQUERIDO",
+      "SENTENCIA_NO_PERMITIDA",
+      "TIEMPO_AGOTADO",
+      "ERROR_DEL_MOTOR"
+    ]
+  },
+  "herramientas": [
+    {
+      "name": "listar_conexiones",
+      "title": "Listar conexiones",
+      "description": "Lista las conexiones guardadas en ChuspaDB. Devuelve solo datos no sensibles: nunca usuario, contraseña, tokens ni cadenas de conexión.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tipoMotor": {
+            "type": "string",
+            "enum": [
+              "SQLITE",
+              "MYSQL",
+              "POSTGRESQL"
+            ],
+            "description": "Motor de base de datos."
+          },
+          "etiqueta": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Filtra las conexiones que contienen esta etiqueta."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "conexiones": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[A-Za-z0-9._-]+$",
+                  "description": "Identificador de la conexión guardada en ChuspaDB (campo id)."
+                },
+                "nombre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "Nombre asignado a la conexión."
+                },
+                "tipoMotor": {
+                  "type": "string",
+                  "enum": [
+                    "SQLITE",
+                    "MYSQL",
+                    "POSTGRESQL"
+                  ],
+                  "description": "Motor de base de datos."
+                },
+                "host": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 255,
+                  "description": "Servidor. Nulo en SQLite."
+                },
+                "puerto": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "maximum": 65535
+                },
+                "basedatos": {
+                  "type": "string",
+                  "maxLength": 512,
+                  "description": "Nombre de la base de datos o ruta del archivo SQLite."
+                },
+                "usarSSL": {
+                  "type": "boolean"
+                },
+                "etiquetas": {
+                  "type": "array",
+                  "maxItems": 50,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "nombre",
+                "tipoMotor",
+                "basedatos",
+                "usarSSL",
+                "etiquetas"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "conexiones"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "listar_esquemas",
+      "title": "Listar esquemas",
+      "description": "Lista los esquemas (schemas) de una conexión. En motores sin esquemas devuelve el esquema por defecto.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conexion_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "description": "Identificador de la conexión guardada en ChuspaDB (campo id)."
+          }
+        },
+        "required": [
+          "conexion_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "conexion_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "description": "Identificador de la conexión guardada en ChuspaDB (campo id)."
+          },
+          "esquemas": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "Nombre del esquema."
+                }
+              },
+              "required": [
+                "nombre"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "conexion_id",
+          "esquemas"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "listar_tablas",
+      "title": "Listar tablas",
+      "description": "Lista las tablas, y opcionalmente las vistas, de un esquema. Solo metadatos; no devuelve filas.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conexion_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "description": "Identificador de la conexión guardada en ChuspaDB (campo id)."
+          },
+          "esquema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Esquema a consultar. Si se omite se usa el esquema por defecto."
+          },
+          "incluir_vistas": {
+            "type": "boolean",
+            "default": false
+          },
+          "max_items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 200,
+            "description": "Máximo de objetos a devolver."
+          }
+        },
+        "required": [
+          "conexion_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "conexion_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "description": "Identificador de la conexión guardada en ChuspaDB (campo id)."
+          },
+          "esquema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Esquema consultado."
+          },
+          "tablas": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "Nombre de la tabla o vista."
+                },
+                "tipo": {
+                  "type": "string",
+                  "enum": [
+                    "TABLA",
+                    "VISTA"
+                  ]
+                }
+              },
+              "required": [
+                "nombre",
+                "tipo"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "truncado": {
+            "type": "boolean",
+            "description": "true si la respuesta se recortó por alcanzar el límite aplicado."
+          }
+        },
+        "required": [
+          "conexion_id",
+          "esquema",
+          "tablas",
+          "truncado"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "describir_tabla",
+      "title": "Describir tabla",
+      "description": "Devuelve la estructura de una tabla: columnas, claves primarias y foráneas e índices. Solo metadatos; no devuelve filas ni valores por defecto.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conexion_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "description": "Identificador de la conexión guardada en ChuspaDB (campo id)."
+          },
+          "tabla": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Nombre de la tabla o vista."
+          },
+          "esquema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Esquema de la tabla. Si se omite se usa el esquema por defecto."
+          }
+        },
+        "required": [
+          "conexion_id",
+          "tabla"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "conexion_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "description": "Identificador de la conexión guardada en ChuspaDB (campo id)."
+          },
+          "esquema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Esquema de la tabla."
+          },
+          "tabla": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Nombre de la tabla."
+          },
+          "columnas": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "Nombre de la columna."
+                },
+                "tipo": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "description": "Tipo de dato declarado por el motor."
+                },
+                "admite_nulos": {
+                  "type": "boolean"
+                },
+                "clave_primaria": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "nombre",
+                "tipo",
+                "admite_nulos",
+                "clave_primaria"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "claves_foraneas": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "properties": {
+                "columnas": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "Columna local."
+                  }
+                },
+                "tabla_referenciada": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "Tabla referenciada."
+                },
+                "columnas_referenciadas": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "Columna referenciada."
+                  }
+                }
+              },
+              "required": [
+                "columnas",
+                "tabla_referenciada",
+                "columnas_referenciadas"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "indices": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "Nombre del índice."
+                },
+                "unico": {
+                  "type": "boolean"
+                },
+                "columnas": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "Columna del índice."
+                  }
+                }
+              },
+              "required": [
+                "nombre",
+                "unico",
+                "columnas"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "conexion_id",
+          "esquema",
+          "tabla",
+          "columnas",
+          "claves_foraneas",
+          "indices"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "ejecutar_select_solo_lectura",
+      "title": "Ejecutar SELECT de solo lectura",
+      "description": "Ejecuta una única sentencia SELECT validada y devuelve como máximo max_rows filas. max_rows es obligatorio. Se rechaza cualquier otra sentencia (DML, DDL, múltiples sentencias). Las columnas sensibles se devuelven redactadas.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conexion_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "description": "Identificador de la conexión guardada en ChuspaDB (campo id)."
+          },
+          "sql": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 10000,
+            "pattern": "^\\s*([Ss][Ee][Ll][Ee][Cc][Tt]|[Ww][Ii][Tt][Hh])\\b",
+            "description": "Una sola sentencia SELECT (se admite WITH ... SELECT). Sin punto y coma intermedio ni sentencias adicionales."
+          },
+          "max_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Obligatorio. Máximo de filas a devolver (1 a 1000). El servidor inyecta o reduce el LIMIT de la consulta a este valor."
+          },
+          "timeout_segundos": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "default": 30
+          }
+        },
+        "required": [
+          "conexion_id",
+          "sql",
+          "max_rows"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "conexion_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "description": "Identificador de la conexión guardada en ChuspaDB (campo id)."
+          },
+          "columnas": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "Nombre o alias de la columna."
+                },
+                "tipo": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "redactada": {
+                  "type": "boolean",
+                  "description": "true si los valores de la columna se devolvieron como [REDACTADO]."
+                }
+              },
+              "required": [
+                "nombre",
+                "tipo",
+                "redactada"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "filas": {
+            "type": "array",
+            "maxItems": 1000,
+            "description": "Cada fila es un arreglo de valores en el orden de columnas.",
+            "items": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          },
+          "filas_devueltas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "max_rows_aplicado": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "truncado": {
+            "type": "boolean",
+            "description": "true si la respuesta se recortó por alcanzar el límite aplicado."
+          },
+          "sql_ejecutado": {
+            "type": "string",
+            "maxLength": 10100,
+            "description": "Sentencia final tras aplicar el LIMIT."
+          },
+          "duracion_ms": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "conexion_id",
+          "columnas",
+          "filas",
+          "filas_devueltas",
+          "max_rows_aplicado",
+          "truncado",
+          "sql_ejecutado",
+          "duracion_ms"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

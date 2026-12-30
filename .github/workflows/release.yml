@@ -1,0 +1,102 @@
+name: Release ChuspaDB
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag existente del release (ejemplo: v0.1.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+    steps:
+      - name: Validar tag del release
+        shell: bash
+        run: |
+          case "$RELEASE_TAG" in
+            v*.*.*)
+              git check-ref-format "refs/tags/$RELEASE_TAG"
+              ;;
+            *)
+              echo "ERROR: El tag debe cumplir el formato v*.*.*"
+              exit 1
+              ;;
+          esac
+
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
+
+      - name: Configurar JDK 25
+        uses: actions/setup-java@v6
+        with:
+          java-version: '25'
+          distribution: temurin
+          cache: maven
+
+      - name: Preparar pantalla virtual para JavaFX
+        run: |
+          if ! command -v xvfb-run >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb
+          fi
+
+      - name: Compilar y empaquetar proyecto
+        run: xvfb-run -a mvn -B clean package
+
+      - name: Generar checksums SHA-256
+        shell: bash
+        run: |
+          cd target
+          shopt -s nullglob
+          JARS=(chuspadb-*-shaded.jar)
+
+          if [ "${#JARS[@]}" -ne 1 ]; then
+            echo "ERROR: Se esperaba un unico JAR ejecutable."
+            exit 1
+          fi
+
+          if [ ! -s "${JARS[0]}" ]; then
+            echo "ERROR: El JAR generado esta vacio."
+            exit 1
+          fi
+
+          sha256sum "${JARS[0]}" > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Publicar archivos en GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if gh release view "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+
+            gh release upload "$RELEASE_TAG" \
+              target/chuspadb-*-shaded.jar \
+              target/SHA256SUMS.txt \
+              --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$RELEASE_TAG" \
+              target/chuspadb-*-shaded.jar \
+              target/SHA256SUMS.txt \
+              --repo "$GITHUB_REPOSITORY" \
+              --verify-tag \
+              --title "$RELEASE_TAG" \
+              --generate-notes
+          fi

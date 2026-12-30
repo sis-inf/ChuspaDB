@@ -3,6 +3,7 @@ package edu.sisinf.chuspadb;
 import edu.sisinf.chuspadb.config.ConfiguracionApp;
 import edu.sisinf.chuspadb.controller.*;
 import edu.sisinf.chuspadb.core.ErrorConexion;
+import edu.sisinf.chuspadb.core.ErrorQuery;
 import edu.sisinf.chuspadb.dao.*;
 import edu.sisinf.chuspadb.modelo.Conexion;
 import edu.sisinf.chuspadb.modelo.Esquema;
@@ -12,27 +13,35 @@ import edu.sisinf.chuspadb.servicio.EjecutorQuery;
 import edu.sisinf.chuspadb.servicio.EjecutorQueryAsync;
 import edu.sisinf.chuspadb.servicio.ExploradorEsquemas;
 import edu.sisinf.chuspadb.servicio.ExportadorCSV;
+import edu.sisinf.chuspadb.servicio.HistorialQuerys;
 import edu.sisinf.chuspadb.util.SqlValidator;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javafx.application.Application;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TreeItem;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.Pane;
 import javafx.stage.FileChooser;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.File;
+import java.net.URL;
 import java.sql.Connection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class App extends Application {
 
@@ -45,6 +54,9 @@ public class App extends Application {
     private PanelArbolConexionesController arbolController;
     private PanelEditorSQLController editorController;
     private PanelResultadoQueryController resultadoController;
+    private PanelEstadisticasController estadisticasController;
+    private final HistorialQuerys historialQuerys = new HistorialQuerys();
+    private PanelHistorialController historialController;
     private BarraEstadoController barraEstadoController;
 
     private IRepositorioConexiones repositorio;
@@ -56,7 +68,12 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
+        if (stage == null) {
+            logger.error("El escenario principal (Stage) recibido en start() es nulo.");
+            throw new IllegalArgumentException("El escenario principal (Stage) no puede ser nulo.");
+        }
 
+        logger.debug("Iniciando configuración y componentes principales de ChuspaDB.");
         ConfiguracionApp.asegurarDirectorioHome();
 
         daos = new HashMap<>();
@@ -84,16 +101,18 @@ public class App extends Application {
         exploradorEsquemas = new ExploradorEsquemas();
         exportadorCSV = new ExportadorCSV();
 
-        FXMLLoader principalLoader = new FXMLLoader(
-                getClass().getResource(
-                        "/fxml/VentanaPrincipal.fxml"
-                )
+        URL fxmlPrincipal = Objects.requireNonNull(
+                getClass().getResource("/fxml/VentanaPrincipal.fxml"),
+                "No se encontró el recurso /fxml/VentanaPrincipal.fxml"
         );
+        FXMLLoader principalLoader = new FXMLLoader(fxmlPrincipal);
 
         Parent root = principalLoader.load();
 
         VentanaPrincipalController principalController =
-                principalLoader.getController();
+            Objects.requireNonNull(
+                principalLoader.getController(),"No se pudo inicializar VentanaPrincipalController"
+            );
 
         cargarPanelArbol(principalController);
 
@@ -101,7 +120,10 @@ public class App extends Application {
 
         cargarPanelResultado(principalController);
 
+        cargarPanelEstadisticas(principalController);
+
         cargarBarraEstado(principalController);
+        cargarPanelHistorial(principalController);
 
         conectarHandlers(stage, principalController);
 
@@ -110,29 +132,30 @@ public class App extends Application {
         );
 
         Scene scene = new Scene(root);
-
-        scene.getStylesheets().add(
-                getClass()
-                        .getResource("/css/chuspadb.css")
-                        .toExternalForm()
+        URL cssUrl = Objects.requireNonNull(
+                getClass().getResource("/css/estante.css"),
+                "No se encontró la hoja de estilos /css/estante.css"
         );
-
+        scene.getStylesheets().add(cssUrl.toExternalForm());
+        
         stage.setTitle("ChuspaDB");
 
         stage.setScene(scene);
 
         stage.show();
+        logger.debug("Interfaz principal de ChuspaDB iniciada correctamente.");
     }
 
     private void cargarPanelArbol(
             VentanaPrincipalController principal
     ) throws Exception {
-
-        FXMLLoader loader = new FXMLLoader(
-                getClass().getResource(
-                        "/fxml/PanelArbolConexiones.fxml"
-                )
+        Objects.requireNonNull(principal, "VentanaPrincipalController no puede ser nulo.");
+        URL recurso = Objects.requireNonNull(
+                getClass().getResource("/fxml/PanelArbolConexiones.fxml"),
+                "No se encontró /fxml/PanelArbolConexiones.fxml"
         );
+        
+        FXMLLoader loader = new FXMLLoader(recurso);
 
         Parent root = loader.load();
 
@@ -142,17 +165,19 @@ public class App extends Application {
                 .getContenedorArbol()
                 .getChildren()
                 .add(root);
+        logger.debug("Panel de árbol de conexiones cargado.");
     }
 
     private void cargarPanelEditor(
             VentanaPrincipalController principal
     ) throws Exception {
-
-        FXMLLoader loader = new FXMLLoader(
-                getClass().getResource(
-                        "/fxml/PanelEditorSQL.fxml"
-                )
+        Objects.requireNonNull(principal, "VentanaPrincipalController no puede ser nulo.");
+        URL recurso = Objects.requireNonNull(
+                getClass().getResource("/fxml/PanelEditorSQL.fxml"),
+                "No se encontró /fxml/PanelEditorSQL.fxml"
         );
+        
+        FXMLLoader loader = new FXMLLoader(recurso);
 
         Parent root = loader.load();
 
@@ -162,17 +187,19 @@ public class App extends Application {
                 .getContenedorEditor()
                 .getChildren()
                 .add(root);
+        logger.debug("Panel de editor SQL cargado.");
     }
 
     private void cargarPanelResultado(
             VentanaPrincipalController principal
     ) throws Exception {
-
-        FXMLLoader loader = new FXMLLoader(
-                getClass().getResource(
-                        "/fxml/PanelResultadoQuery.fxml"
-                )
+        Objects.requireNonNull(principal, "VentanaPrincipalController no puede ser nulo.");
+        URL recurso = Objects.requireNonNull(
+                getClass().getResource("/fxml/PanelResultadoQuery.fxml"),
+                "No se encontró /fxml/PanelResultadoQuery.fxml"
         );
+        
+        FXMLLoader loader = new FXMLLoader(recurso);
 
         Parent root = loader.load();
 
@@ -182,17 +209,19 @@ public class App extends Application {
                 .getContenedorResultado()
                 .getChildren()
                 .add(root);
+        logger.debug("Panel de resultados de query cargado.");
     }
 
     private void cargarBarraEstado(
             VentanaPrincipalController principal
     ) throws Exception {
-
-        FXMLLoader loader = new FXMLLoader(
-                getClass().getResource(
-                        "/fxml/BarraEstado.fxml"
-                )
+        Objects.requireNonNull(principal, "VentanaPrincipalController no puede ser nulo.");
+        URL recurso = Objects.requireNonNull(
+                getClass().getResource("/fxml/BarraEstado.fxml"),
+                "No se encontró /fxml/BarraEstado.fxml"
         );
+
+        FXMLLoader loader = new FXMLLoader(recurso);
 
         Parent root = loader.load();
 
@@ -202,12 +231,63 @@ public class App extends Application {
                 .getContenedorBarraEstado()
                 .getChildren()
                 .add(root);
+        logger.debug("Barra de estado cargada.");
+    }
+
+    private void cargarPanelEstadisticas(
+            VentanaPrincipalController principal
+    ) throws Exception {
+        Objects.requireNonNull(principal, "VentanaPrincipalController no puede ser nulo.");
+        URL recurso = Objects.requireNonNull(
+                getClass().getResource("/fxml/PanelEstadisticas.fxml"),
+                "No se encontró /fxml/PanelEstadisticas.fxml"
+        );
+
+        FXMLLoader loader = new FXMLLoader(recurso);
+        Parent root = loader.load();
+        estadisticasController = Objects.requireNonNull(
+                loader.getController(), "No se pudo inicializar PanelEstadisticasController"
+        );
+        principal.getContenedorEstadisticas().getChildren().add(root);
+        logger.debug("Panel de estadísticas cargado.");
+    }
+
+    private void cargarPanelHistorial(VentanaPrincipalController principal) throws Exception {
+        URL recurso = Objects.requireNonNull(
+                getClass().getResource("/fxml/PanelHistorial.fxml"),
+                "No se encontró /fxml/PanelHistorial.fxml"
+        );
+        FXMLLoader loader = new FXMLLoader(recurso);
+        Parent root = loader.load();
+        historialController = loader.getController();
+        historialController.setOnError(barraEstadoController::setMensaje);
+        historialController.setOnQuerySeleccionada(sql -> {
+            ClipboardContent contenido = new ClipboardContent();
+            contenido.putString(sql);
+            boolean copiada = Clipboard.getSystemClipboard().setContent(contenido);
+            barraEstadoController.setMensaje(copiada
+                    ? "Consulta copiada al portapapeles." : "No se pudo copiar la consulta.");
+        });
+        historialController.getBotonLimpiar().addEventHandler(
+                ActionEvent.ACTION, evento -> historialQuerys.limpiar()
+        );
+        historialController.cargarHistorial(historialQuerys.obtenerTodos());
+
+        Pane contenedor = principal.getContenedorEstadisticas();
+        TabPane paneles = new TabPane(
+                new Tab("Estadísticas", contenedor.getChildren().remove(0)),
+                new Tab("Historial", root)
+        );
+        paneles.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        contenedor.getChildren().add(paneles);
     }
 
     private void conectarHandlers(
             Stage stage,
             VentanaPrincipalController principal
     ) {
+        Objects.requireNonNull(stage, "Stage no puede ser nulo al conectar handlers.");
+        Objects.requireNonNull(principal, "VentanaPrincipalController no puede ser nulo al conectar handlers.");
 
         principal
                 .getMenuNuevaConexion()
@@ -235,24 +315,32 @@ public class App extends Application {
 
         resultadoController
                 .setOnExportar(this::exportarCSV);
+
+        principal.getMenuLimpiarEstadisticas()
+                .setOnAction(e -> estadisticasController.limpiar());
+        logger.debug("Manejadores de eventos conectados correctamente.");
     }
 
     private void refrescarConexiones() {
-
+        logger.debug("Refrescando lista de conexiones guardadas.");
         arbolController.cargarConexiones(
                 repositorio.listar()
         );
     }
 
     private void abrirDialogoNuevaConexion(Stage owner) {
+        if (owner == null) {
+            logger.warn("Se intentó abrir el diálogo de nueva conexión con Stage propietario nulo.");
+            throw new IllegalArgumentException("La ventana propietaria (owner) no puede ser nula.");
+        }
 
+        URL recurso = Objects.requireNonNull(
+                getClass().getResource("/fxml/DialogoNuevaConexion.fxml"),
+                "No se encontró /fxml/DialogoNuevaConexion.fxml"
+        );
+        
         try {
-
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource(
-                            "/fxml/DialogoNuevaConexion.fxml"
-                    )
-            );
+            FXMLLoader loader = new FXMLLoader(recurso);
 
             Parent root = loader.load();
 
@@ -286,6 +374,7 @@ public class App extends Application {
 
                     controller.setConexionResultado(conexion);
 
+                    logger.debug("Nueva conexión '{}' guardada correctamente.", conexion.getNombre());
                     dialog.close();
 
                 } catch (Exception e) {
@@ -293,7 +382,7 @@ public class App extends Application {
                     controller.mostrarEstado(obtenerMensajeError(e));
                 }
             });
-
+            
             dialog.showAndWait();
 
         } catch (Exception e) {
@@ -307,16 +396,25 @@ public class App extends Application {
     }
 
     private void abrirConexion(Conexion conexion) {
+        if (conexion == null) {
+            logger.warn("Se intentó abrir una conexión nula.");
+            throw new IllegalArgumentException("La conexión seleccionada no puede ser nula.");
+        }
 
         try {
 
-            if (conexionActiva != null) {
+            if (conexionActiva != null && !conexionActiva.isClosed()) {
+                logger.debug("Cerrando conexión activa previa antes de abrir '{}'.", conexion.getNombre());
                 conexionActiva.close();
             }
 
             IConexionDAO dao =
                     daos.get(conexion.getTipoMotor());
+            if (dao == null) {
+                throw new ErrorConexion("No existe un DAO soportado para el motor: " + conexion.getTipoMotor());
+            }
 
+            logger.debug("Intentando abrir conexión '{}' con motor {}.", conexion.getNombre(), conexion.getTipoMotor());
             conexionActiva = dao.abrir(conexion);
 
             conexionInfoActiva = conexion;
@@ -328,6 +426,9 @@ public class App extends Application {
 
             TreeItem<Object> nodo =
                     arbolController.getNodoSeleccionado();
+            if (nodo == null) {
+                throw new IllegalStateException("No hay un nodo seleccionado en el árbol de conexiones.");
+            }
 
             nodo.getChildren().clear();
 
@@ -346,8 +447,17 @@ public class App extends Application {
             barraEstadoController.setConexion(
                     conexion.getNombre()
             );
+            logger.debug("Conexión '{}' establecida con {} esquemas cargados.", conexion.getNombre(), esquemas.size());
+
+        } catch (IllegalStateException e) {
+
+            estadisticasController.registrarFalloSql(e, 0L);
+
+            throw e;
 
         } catch (ErrorConexion e) {
+
+            estadisticasController.registrarFalloSql(e, 0L);
 
             mostrarError(
                     "Error de conexión",
@@ -356,6 +466,8 @@ public class App extends Application {
             );
 
         } catch (Exception e) {
+
+            estadisticasController.registrarFalloSql(e, 0L);
 
             mostrarError(
                     "Error",
@@ -366,9 +478,23 @@ public class App extends Application {
     }
 
     private void ejecutarSQL(String sql) {
+        if (sql == null || sql.isBlank()) {
+            logger.warn("Se intentó ejecutar una consulta SQL nula o vacía.");
+            estadisticasController.registrarFalloSql(
+                    new ErrorQuery("La sentencia SQL está vacía"), 0L);
+            editorController.ocultarSpinner();
+            mostrarError(
+                    "Consulta inválida",
+                    "La sentencia SQL está vacía",
+                    "Ingrese una sentencia SQL válida antes de ejecutar."
+            );
+            return;
+        }
 
-        if (conexionActiva == null) {
-
+        if (conexionActiva == null || conexionInfoActiva == null || daoActivo == null) {
+            logger.warn("Intento de ejecutar SQL sin una conexión activa válida.");
+            estadisticasController.registrarFalloSql(
+                    new ErrorConexion("No existe conexión activa"), 0L);
             mostrarError(
                     "Sin conexión",
                     "No existe conexión activa",
@@ -381,26 +507,52 @@ public class App extends Application {
         }
 
         if (SqlValidator.esDestructiva(sql)) {
-
+            logger.debug("Consulta SQL destructiva detectada; solicitando confirmación.");
             boolean confirmar =
                     DialogoConfirmacionDML.confirmar(sql);
 
             if (!confirmar) {
+                logger.debug("Ejecución de consulta destructiva cancelada por el usuario.");
                 editorController.ocultarSpinner();
                 return;
             }
         }
-
+        
+        logger.debug("Enviando consulta SQL a ejecución asíncrona.");
+        String baseDatos = conexionInfoActiva.getBasedatos();
+        long inicio = System.nanoTime();
         ejecutorQueryAsync.ejecutar(
                 sql,
                 conexionInfoActiva,
                 daoActivo,
-                this::manejarResultadoQuery,
-                this::manejarErrorQuery
+                resultado -> {
+                    manejarResultadoQuery(resultado);
+                    historialQuerys.agregar(sql, baseDatos, resultado.getTiempoMs(),
+                            resultado.getTipo() != ResultadoQuery.Tipo.ERROR);
+                    historialController.cargarHistorial(historialQuerys.obtenerTodos());
+                },
+                error -> {
+                    long tiempoMs = (System.nanoTime() - inicio) / 1_000_000;
+                    manejarErrorQuery(error);
+                    if (!(error instanceof EjecutorQueryAsync.ConsultaCancelada)) {
+                        historialQuerys.agregar(sql, baseDatos, tiempoMs, false);
+                        historialController.cargarHistorial(historialQuerys.obtenerTodos());
+                    }
+                }
         );
     }
 
     private void manejarResultadoQuery(ResultadoQuery resultado) {
+        mostrarResultadoQuery(resultado);
+        estadisticasController.agregarResultado(resultado);
+    }
+
+    private void mostrarResultadoQuery(ResultadoQuery resultado) {
+        if (resultado == null) {
+            logger.warn("Se recibió un ResultadoQuery nulo.");
+            editorController.ocultarSpinner();
+            throw new IllegalArgumentException("El resultado de la consulta no puede ser nulo.");
+        }
 
         resultadoController.mostrar(resultado);
 
@@ -427,20 +579,37 @@ public class App extends Application {
         }
 
         editorController.ocultarSpinner();
+        logger.debug("Resultado de query procesado (tipo: {}, tiempo: {} ms).",
+                resultado.getTipo(), resultado.getTiempoMs());
     }
 
     private void manejarErrorQuery(Throwable error) {
+        Throwable causa = (error != null)
+                ? error
+                : new RuntimeException("Error desconocido durante la ejecución de la consulta.");
 
         ResultadoQuery resultado =
                 ResultadoQuery.deError(
-                        obtenerMensajeError(error),
+                        obtenerMensajeError(causa),
                         0
                 );
 
-        manejarResultadoQuery(resultado);
+        if (!(causa instanceof EjecutorQueryAsync.ConsultaCancelada)) {
+            estadisticasController.registrarFalloSql(causa, 0L);
+        }
+        mostrarResultadoQuery(resultado);
     }
 
     private void exportarCSV(ResultadoQuery resultado) {
+        if (resultado == null) {
+            logger.warn("Se intentó exportar a CSV un ResultadoQuery nulo.");
+            mostrarError(
+                    "Error exportando",
+                    "No hay resultados para exportar",
+                    "Ejecute una consulta válida antes de exportar a CSV."
+            );
+            return;
+        }
 
         try {
 
@@ -458,6 +627,7 @@ public class App extends Application {
                     chooser.showSaveDialog(null);
 
             if (archivo == null) {
+                logger.debug("Exportación a CSV cancelada por el usuario.");
                 return;
             }
 
@@ -465,6 +635,7 @@ public class App extends Application {
                     resultado,
                     archivo
             );
+            logger.debug("Resultados exportados correctamente a '{}'.", archivo.getAbsolutePath());
 
         } catch (Exception e) {
 
@@ -477,6 +648,10 @@ public class App extends Application {
     }
 
     private String obtenerMensajeError(Throwable e) {
+        if (e == null) {
+            logger.error("Error en la interfaz de usuario (excepción nula).");
+            return "Ocurrió un error inesperado. Consulte los logs para más detalles.";
+        }
 
         logger.error("Error en la interfaz de usuario", e);
 
@@ -505,6 +680,11 @@ public class App extends Application {
     }
 
     public static void main(String[] args) {
+        if (args == null) {
+            logger.error("El arreglo de argumentos (args) recibido en main() es nulo.");
+            throw new IllegalArgumentException("Los argumentos de inicio (args) no pueden ser nulos.");
+        }
+        logger.debug("Iniciando aplicación ChuspaDB con {} argumentos.", args.length);
         launch(args);
     }
 }

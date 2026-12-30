@@ -1,10 +1,14 @@
-package edu.sisinf.estante.modelo;
+package edu.sisinf.chuspadb.modelo;
 
-import edu.sisinf.chuspadb.modelo.ImportacionResultado;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.Collections;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ImportacionResultadoTest {
 
@@ -40,7 +44,40 @@ class ImportacionResultadoTest {
 
         assertEquals(5, resultado.filasInsertadas());
         assertEquals(0, resultado.filasFallidas());
+        assertNotNull(resultado.errores());
         assertTrue(resultado.errores().isEmpty());
+    }
+
+    @Test
+    void manejaValoresLimiteCeroYMaximos() {
+        ImportacionResultado vacio = new ImportacionResultado(0, 0, Collections.emptyList());
+        assertEquals(0, vacio.filasInsertadas());
+        assertEquals(0, vacio.filasFallidas());
+        assertTrue(vacio.errores().isEmpty());
+
+        ImportacionResultado maximo = new ImportacionResultado(Integer.MAX_VALUE, 0, List.of());
+        assertEquals(Integer.MAX_VALUE, maximo.filasInsertadas());
+        assertEquals(0, maximo.filasFallidas());
+    }
+
+    @Test
+    void rechazaListaDeErroresNulaYComparacionConNulo() {
+        assertThrows(NullPointerException.class,
+                () -> new ImportacionResultado(2, 1, null));
+        ImportacionResultado resultado = new ImportacionResultado(2, 1, List.of("error"));
+        assertNotEquals(null, resultado);
+    }
+
+    @Test
+    void instanciasConValoresDistintosNoSonIguales() {
+        ImportacionResultado base = new ImportacionResultado(3, 1, List.of("error A"));
+        ImportacionResultado distintasInsertadas = new ImportacionResultado(4, 1, List.of("error A"));
+        ImportacionResultado distintasFallidas = new ImportacionResultado(3, 2, List.of("error A"));
+        ImportacionResultado distintosErrores = new ImportacionResultado(3, 1, List.of("error B"));
+
+        assertNotEquals(base, distintasInsertadas);
+        assertNotEquals(base, distintasFallidas);
+        assertNotEquals(base, distintosErrores);
     }
 
     @Test

@@ -39,11 +39,6 @@ Este documento reúne la documentación principal del proyecto organizada por ca
 ## Integraciones
 
 - servidor-mcp.md
-- integracion-monte-carlo.md
-
-## Álgebra y métodos numéricos
-
-- algebra-vectorial-matricial.md
 
 ## Índices
 

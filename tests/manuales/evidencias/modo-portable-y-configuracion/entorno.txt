@@ -1,0 +1,129 @@
+Sat Dec 26 19:49:18 -04 2026
+Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+PRETTY_NAME="Ubuntu 24.04.3 LTS"
+openjdk version "25.0.5.1" 2026-11-17
+OpenJDK Runtime Environment (build 25.0.5.1+2-1-24.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 25.0.5.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)
+[1mApache Maven 3.8.7[m
+Maven home: /usr/share/maven
+Java version: 25.0.5.1, vendor: Ubuntu, runtime: /usr/lib/jvm/java-25-openjdk-amd64
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "6.6.87.2-microsoft-standard-wsl2", arch: "amd64", family: "unix"
+1a3afa024f4600bfe0ba08612b56e2df2fa7e83c
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO]
+[INFO] ------------------------< edu.sisinf:chuspadb >-------------------------
+[INFO] Building chuspadb 0.1.0
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ chuspadb ---
+[INFO] Deleting /home/jhasct/Proyectos/ChuspaDB/target
+[INFO]
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ chuspadb ---
+[INFO] argLine set to -javaagent:/home/jhasct/.m2/repository/org/jacoco/org.jacoco.agent/0.8.11/org.jacoco.agent-0.8.11-runtime.jar=destfile=/home/jhasct/Proyectos/ChuspaDB/target/jacoco.exec
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ chuspadb ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 14 resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.16.0:compile (default-compile) @ chuspadb ---
+[WARNING] ******************************************************************************************************************************************************************************
+[WARNING] * Required filename-based automodules detected: [mysql-connector-j-26.10.0.jar, commons-math3-3.6.1.jar]. Please don't publish this project to a public artifact repository! *
+[WARNING] ******************************************************************************************************************************************************************************
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 51 source files with javac [debug release 17 module-path] to target/classes
+[INFO] /home/jhasct/Proyectos/ChuspaDB/src/main/java/edu/sisinf/estante/controller/PanelArbolConexionesController.java: /home/jhasct/Proyectos/ChuspaDB/src/main/java/edu/sisinf/estante/controller/PanelArbolConexionesController.java uses unchecked or unsafe operations.
+[INFO] /home/jhasct/Proyectos/ChuspaDB/src/main/java/edu/sisinf/estante/controller/PanelArbolConexionesController.java: Recompile with -Xlint:unchecked for details.
+[INFO]
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ chuspadb ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/jhasct/Proyectos/ChuspaDB/src/test/resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.16.0:testCompile (default-testCompile) @ chuspadb ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 35 source files with javac [debug release 17 module-path] to target/test-classes
+[INFO]
+[INFO] --- maven-surefire-plugin:3.6.1:test (default-test) @ chuspadb ---
+[INFO] Tests are skipped.
+[INFO]
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ chuspadb ---
+[INFO] Building jar: /home/jhasct/Proyectos/ChuspaDB/target/chuspadb-0.1.0.jar
+[INFO]
+[INFO] --- maven-shade-plugin:3.5.1:shade (default) @ chuspadb ---
+[INFO] Including org.openjfx:javafx-controls:jar:27.0.1 in the shaded jar.
+[INFO] Including org.openjfx:javafx-controls:jar:linux:27.0.1 in the shaded jar.
+[INFO] Including org.openjfx:javafx-graphics:jar:27.0.1 in the shaded jar.
+[INFO] Including org.openjfx:javafx-graphics:jar:linux:27.0.1 in the shaded jar.
+[INFO] Including org.openjfx:javafx-base:jar:27.0.1 in the shaded jar.
+[INFO] Including org.openjfx:javafx-base:jar:linux:27.0.1 in the shaded jar.
+[INFO] Including org.openjfx:javafx-fxml:jar:27.0.1 in the shaded jar.
+[INFO] Including org.openjfx:javafx-fxml:jar:linux:27.0.1 in the shaded jar.
+[INFO] Including org.xerial:sqlite-jdbc:jar:3.46.0.0 in the shaded jar.
+[INFO] Including com.mysql:mysql-connector-j:jar:26.10.0 in the shaded jar.
+[INFO] Including com.google.protobuf:protobuf-java:jar:4.36.1 in the shaded jar.
+[INFO] Including org.postgresql:postgresql:jar:42.7.0 in the shaded jar.
+[INFO] Including org.checkerframework:checker-qual:jar:3.31.0 in the shaded jar.
+[INFO] Including org.fxmisc.richtext:richtextfx:jar:0.11.7 in the shaded jar.
+[INFO] Including org.reactfx:reactfx:jar:2.0-M5 in the shaded jar.
+[INFO] Including org.fxmisc.undo:undofx:jar:2.1.1 in the shaded jar.
+[INFO] Including org.fxmisc.flowless:flowless:jar:0.7.4 in the shaded jar.
+[INFO] Including org.fxmisc.wellbehaved:wellbehavedfx:jar:0.3.3 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-databind:jar:2.22.2 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-annotations:jar:2.22 in the shaded jar.
+[INFO] Including com.fasterxml.jackson.core:jackson-core:jar:2.22.2 in the shaded jar.
+[INFO] Including org.apache.poi:poi-ooxml:jar:5.2.5 in the shaded jar.
+[INFO] Including org.apache.poi:poi:jar:5.2.5 in the shaded jar.
+[INFO] Including commons-codec:commons-codec:jar:1.16.0 in the shaded jar.
+[INFO] Including org.apache.commons:commons-math3:jar:3.6.1 in the shaded jar.
+[INFO] Including com.zaxxer:SparseBitSet:jar:1.3 in the shaded jar.
+[INFO] Including org.apache.poi:poi-ooxml-lite:jar:5.2.5 in the shaded jar.
+[INFO] Including org.apache.xmlbeans:xmlbeans:jar:5.2.0 in the shaded jar.
+[INFO] Including org.apache.commons:commons-compress:jar:1.25.0 in the shaded jar.
+[INFO] Including commons-io:commons-io:jar:2.15.0 in the shaded jar.
+[INFO] Including com.github.virtuald:curvesapi:jar:1.08 in the shaded jar.
+[INFO] Including org.apache.logging.log4j:log4j-api:jar:2.21.1 in the shaded jar.
+[INFO] Including org.apache.commons:commons-collections4:jar:4.4 in the shaded jar.
+[INFO] Including org.slf4j:slf4j-api:jar:2.0.20 in the shaded jar.
+[INFO] Including ch.qos.logback:logback-classic:jar:1.6.7 in the shaded jar.
+[INFO] Including ch.qos.logback:logback-core:jar:1.6.7 in the shaded jar.
+[INFO] Dependency-reduced POM written at: /home/jhasct/Proyectos/ChuspaDB/dependency-reduced-pom.xml
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] checker-qual-3.31.0.jar, commons-codec-1.16.0.jar, commons-collections4-4.4.jar, commons-compress-1.25.0.jar, commons-io-2.15.0.jar, commons-math3-3.6.1.jar, slf4j-api-2.0.20.jar, xmlbeans-5.2.0.jar define 1 overlapping resource:
+[WARNING]   - META-INF/LICENSE.txt
+[WARNING] jackson-annotations-2.22.jar, jackson-core-2.22.2.jar, jackson-databind-2.22.2.jar, log4j-api-2.21.1.jar, poi-5.2.5.jar, poi-ooxml-5.2.5.jar, poi-ooxml-lite-5.2.5.jar, postgresql-42.7.0.jar define 1 overlapping resource:
+[WARNING]   - META-INF/LICENSE
+[WARNING] SparseBitSet-1.3.jar, checker-qual-3.31.0.jar, chuspadb-0.1.0.jar, commons-codec-1.16.0.jar, commons-collections4-4.4.jar, commons-compress-1.25.0.jar, commons-io-2.15.0.jar, commons-math3-3.6.1.jar, curvesapi-1.08.jar, flowless-0.7.4.jar, jackson-annotations-2.22.jar, jackson-core-2.22.2.jar, jackson-databind-2.22.2.jar, javafx-base-27.0.1-linux.jar, javafx-base-27.0.1.jar, javafx-controls-27.0.1-linux.jar, javafx-controls-27.0.1.jar, javafx-fxml-27.0.1-linux.jar, javafx-fxml-27.0.1.jar, javafx-graphics-27.0.1-linux.jar, javafx-graphics-27.0.1.jar, log4j-api-2.21.1.jar, logback-classic-1.6.7.jar, logback-core-1.6.7.jar, mysql-connector-j-26.10.0.jar, poi-5.2.5.jar, poi-ooxml-5.2.5.jar, poi-ooxml-lite-5.2.5.jar, postgresql-42.7.0.jar, protobuf-java-4.36.1.jar, reactfx-2.0-M5.jar, richtextfx-0.11.7.jar, slf4j-api-2.0.20.jar, sqlite-jdbc-3.46.0.0.jar, undofx-2.1.1.jar, wellbehavedfx-0.3.3.jar, xmlbeans-5.2.0.jar define 1 overlapping resource:
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] commons-compress-1.25.0.jar, commons-io-2.15.0.jar, jackson-core-2.22.2.jar, jackson-databind-2.22.2.jar, poi-5.2.5.jar, poi-ooxml-5.2.5.jar, poi-ooxml-lite-5.2.5.jar, slf4j-api-2.0.20.jar, sqlite-jdbc-3.46.0.0.jar, xmlbeans-5.2.0.jar define 1 overlapping classes:
+[WARNING]   - META-INF.versions.9.module-info
+[WARNING] commons-codec-1.16.0.jar, commons-collections4-4.4.jar, commons-compress-1.25.0.jar, commons-io-2.15.0.jar, commons-math3-3.6.1.jar, xmlbeans-5.2.0.jar define 1 overlapping resource:
+[WARNING]   - META-INF/NOTICE.txt
+[WARNING] jackson-annotations-2.22.jar, jackson-core-2.22.2.jar, jackson-databind-2.22.2.jar, log4j-api-2.21.1.jar, poi-5.2.5.jar, poi-ooxml-5.2.5.jar, poi-ooxml-lite-5.2.5.jar define 1 overlapping resource:
+[WARNING]   - META-INF/NOTICE
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Attaching shaded artifact.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:42 min
+[INFO] Finished at: 2026-12-26T19:51:20-04:00
+[INFO] ------------------------------------------------------------------------
+LAB=/tmp/chuspadb-cfg-30pMJK

@@ -193,6 +193,100 @@ class EjecutorQueryTest {
     }
 
     // -------------------------------------------------------------------------
+    // CASOS DE BORDE, NULOS Y LÍMITES DE EJECUCIÓN
+    // -------------------------------------------------------------------------
+
+    @Test
+    void ejecutar_conexionNula_lanzaErrorQuery() {
+        ErrorQuery error = assertThrows(ErrorQuery.class,
+            () -> ejecutor.ejecutar(null, "SELECT * FROM usuarios"));
+        assertNotNull(error.getMessage());
+        assertEquals("Se requiere una conexión JDBC para ejecutar la consulta.", error.getMessage());
+    }
+
+    @Test
+    void ejecutar_sqlNulo_lanzaErrorQuery() {
+        ErrorQuery error = assertThrows(ErrorQuery.class,
+            () -> ejecutor.ejecutar(conexion, null));
+        assertNotNull(error.getMessage());
+        assertEquals("La sentencia SQL no puede estar vacía.", error.getMessage());
+    }
+
+    @Test
+    void ejecutar_sqlVacioOEnBlanco_lanzaErrorQuery() {
+        ErrorQuery errorVacio = assertThrows(ErrorQuery.class,
+            () -> ejecutor.ejecutar(conexion, ""));
+        assertEquals("La sentencia SQL no puede estar vacía.", errorVacio.getMessage());
+
+        ErrorQuery errorBlanco = assertThrows(ErrorQuery.class,
+            () -> ejecutor.ejecutar(conexion, "   \t\n  "));
+        assertEquals("La sentencia SQL no puede estar vacía.", errorBlanco.getMessage());
+    }
+
+    @Test
+    void ejecutar_conexionCerrada_lanzaErrorQuery() throws SQLException {
+        conexion.close();
+        assertTrue(conexion.isClosed());
+
+        ErrorQuery error = assertThrows(ErrorQuery.class,
+            () -> ejecutor.ejecutar(conexion, "SELECT * FROM usuarios"));
+        assertNotNull(error.getMessage());
+        assertEquals("La conexión JDBC está cerrada.", error.getMessage());
+    }
+
+    @Test
+    void ejecutar_sqlConSintaxisInvalida_lanzaErrorQueryConCausaSql() {
+        ErrorQuery error = assertThrows(ErrorQuery.class,
+            () -> ejecutor.ejecutar(conexion, "SELEC * FORM usuarios"));
+        assertNotNull(error.getMessage());
+        assertNotNull(error.getCause());
+        assertInstanceOf(SQLException.class, error.getCause());
+    }
+
+    @Test
+    void ejecutar_violacionDeClavePrimaria_lanzaErrorQuery() {
+        ErrorQuery error = assertThrows(ErrorQuery.class,
+            () -> ejecutor.ejecutar(conexion, "INSERT INTO usuarios VALUES (1, 'Duplicado', 40)"));
+        assertNotNull(error.getMessage());
+        assertNotNull(error.getCause());
+    }
+
+    @Test
+    void ejecutar_selectConValoresNullEnCeldas_preservaNullEnFilas() {
+        ejecutor.ejecutar(conexion, "INSERT INTO usuarios VALUES (20, NULL, NULL)");
+        ResultadoQuery resultado = ejecutor.ejecutar(
+            conexion, "SELECT id, nombre, edad FROM usuarios WHERE id = 20");
+
+        assertNotNull(resultado);
+        assertEquals(1, resultado.getTotalFilas());
+        List<Object> fila = resultado.getFilas().get(0);
+        assertEquals(20, ((Number) fila.get(0)).intValue());
+        assertNull(fila.get(1));
+        assertNull(fila.get(2));
+    }
+
+    @Test
+    void ejecutar_selectConEspaciosInicialesYMultilinea_funcionaCorrectamente() {
+        String consulta = "\n   SELECT id, nombre\n   FROM usuarios\n   WHERE edad >= 30\n   ORDER BY id ASC  ";
+        ResultadoQuery resultado = ejecutor.ejecutar(conexion, consulta);
+
+        assertNotNull(resultado);
+        assertEquals(ResultadoQuery.Tipo.LECTURA, resultado.getTipo());
+        assertEquals(2, resultado.getTotalFilas());
+        assertEquals("Ana", resultado.getFilas().get(0).get(1));
+        assertEquals("María", resultado.getFilas().get(1).get(1));
+    }
+
+    @Test
+    void ejecutar_noCierraLaConexionDelConsumidorTrasMultiplesConsultas() throws SQLException {
+        ejecutor.ejecutar(conexion, "SELECT * FROM usuarios");
+        ejecutor.ejecutar(conexion, "UPDATE usuarios SET edad = 31 WHERE id = 1");
+
+        assertFalse(conexion.isClosed());
+        ResultadoQuery verificacion = ejecutor.ejecutar(conexion, "SELECT edad FROM usuarios WHERE id = 1");
+        assertEquals(31, ((Number) verificacion.getFilas().get(0).get(0)).intValue());
+    }
+    // -------------------------------------------------------------------------
     // Ayudantes: acceden a la base sin pasar por EjecutorQuery
     // -------------------------------------------------------------------------
 

@@ -3,7 +3,13 @@
 echo "Iniciando verificación de conformidad con estructura Maven..."
 ERROR=0
 
-ARCHIVOS_JAVA=$(find . -type f -name "*.java" ! -path "./src/main/java/*" ! -path "./src/test/java/*" ! -path "./scripts/*" ! -path "./target/*")
+# Los tests E2E se guardan como artefactos y no se compilan desde esta ruta.
+ARCHIVOS_JAVA=$(find . -type f -name "*.java" \
+    ! -path "./src/main/java/*" \
+    ! -path "./src/test/java/*" \
+    ! -path "./tests/automatizados/*" \
+    ! -path "./scripts/*" \
+    ! -path "./target/*")
 
 if [ ! -z "$ARCHIVOS_JAVA" ]; then
     echo "[ERROR] Archivos .java detectados en rutas no permitidas:"
@@ -19,16 +25,8 @@ if [ ! -z "$ARCHIVOS_FXML" ]; then
     ERROR=1
 fi
 
-PAQUETES_TEST=$(find src/test/java -mindepth 1 -type d | sed 's#src/test/java/##' | grep -v "^$")
-
-for PAQUETE in $PAQUETES_TEST; do
-    if [ ! -d "src/main/java/$PAQUETE" ]; then
-        echo "[ERROR] Paquete de test sin correspondencia en main: $PAQUETE"
-        ERROR=1
-    fi
-done
-
-
+# Los paquetes de prueba pueden ser de integración o E2E y no requieren
+# un paquete con el mismo nombre bajo src/main/java.
 if [ $ERROR -eq 1 ]; then
     echo "[FALLO] La estructura del proyecto no cumple con el estándar requerido."
     exit 1

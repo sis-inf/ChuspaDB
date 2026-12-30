@@ -4,6 +4,7 @@
 <?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.ToolBar?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import org.fxmisc.richtext.CodeArea?>
 <VBox xmlns="http://javafx.com/javafx"
@@ -21,8 +22,13 @@
                            maxWidth="20"
                            visible="false"/>
     </ToolBar>
-    <CodeArea fx:id="areaSQL"
-              promptText="Escribe tu consulta SQL aquí..."
-              style="-fx-font-family: monospace;"
-              VBox.vgrow="ALWAYS"/>
+    <StackPane VBox.vgrow="ALWAYS">
+        <CodeArea fx:id="areaSQL"
+                  style="-fx-font-family: monospace;"/>
+        <Label fx:id="placeholderSQL"
+               text="Escribe tu consulta SQL aquí..."
+               mouseTransparent="true"
+               style="-fx-text-fill: #888; -fx-padding: 8 10 0 10;"
+               StackPane.alignment="TOP_LEFT"/>
+    </StackPane>
 </VBox>

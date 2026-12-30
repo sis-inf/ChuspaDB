@@ -1,0 +1,67 @@
+# Entorno de laboratorio para probar ChuspaDB contra MySQL 8 y PostgreSQL 16.
+#
+# Uso rápido:
+#   docker compose up -d          # levanta ambos motores
+#   docker compose ps             # esperar a que el estado sea "healthy"
+#   docker compose down           # detiene los servicios (conserva los datos)
+#   docker compose down -v        # detiene y BORRA los volúmenes
+#
+# Todas las credenciales y puertos se pueden sobrescribir con variables de
+# entorno (o un archivo .env local, que no debe versionarse). Los valores por
+# defecto son SOLO para laboratorio: no usar en entornos reales.
+#
+# Conexión desde ChuspaDB (valores por defecto):
+#   MySQL:      jdbc:mysql://localhost:3307/chuspadb_test
+#               usuario: chuspa / password: chuspa_lab
+#   PostgreSQL: jdbc:postgresql://localhost:5433/chuspadb_test
+#               usuario: chuspa / password: chuspa_lab
+#
+# Scripts de inicialización (opcional): cualquier archivo .sql/.sh colocado en
+# ./docker/mysql-init o ./docker/postgres-init se ejecuta la primera vez que se
+# crea el volumen. Si las carpetas no existen, Docker las crea vacías.
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: chuspadb-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_lab}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-chuspadb_test}
+      MYSQL_USER: ${MYSQL_USER:-chuspa}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-chuspa_lab}
+    ports:
+      - "${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ${MYSQL_INIT_DIR:-./docker/mysql-init}:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: chuspadb-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-chuspadb_test}
+      POSTGRES_USER: ${POSTGRES_USER:-chuspa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chuspa_lab}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ${POSTGRES_INIT_DIR:-./docker/postgres-init}:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  mysql_data:
+  postgres_data:

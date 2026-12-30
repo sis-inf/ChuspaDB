@@ -1,0 +1,98 @@
+== DB-CFG-11  Sat Dec 26 20:56:42 -04 2026  SHA 1a3afa0
+/tmp/chuspadb-cfg-30pMJK/home/.chuspadb/conexiones.json (2 bytes)
+4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945  /tmp/chuspadb-cfg-30pMJK/home/.chuspadb/conexiones.json
+[]
+/tmp/chuspadb-cfg-30pMJK/portable/.chuspadb/conexiones.json (320 bytes)
+7d212d9ae1491f0adaa7ba38654ee0d1160e05b44a5211d10a0f35711dc269e2  /tmp/chuspadb-cfg-30pMJK/portable/.chuspadb/conexiones.json
+[
+  {
+    "id": "cfg-1563-01",
+    "nombre": "CFG_REINICIO_SQLITE",
+    "host": "",
+    "puerto": null,
+    "basedatos": "/tmp/chuspadb-cfg-30pMJK/datos/cfg-prueba.db",
+    "usuario": "",
+    "password": "",
+    "tipoMotor": "SQLITE",
+    "usarSSL": false,
+    "etiquetas": [
+      "cfg-1563",
+      "manual"
+    ]
+  }
+]
+--- inicio J desde /home/jhasct/Proyectos/ChuspaDB (cierra la ventana)
+Dec 26, 2026 8:56:46 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @5f341870'
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.glass.utils.NativeLibLoader in an unnamed module (file:/tmp/chuspadb-cfg-30pMJK/portable/ChuspaDB.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+2026-12-26T20:56:51.792-04:00 WARN  [JavaFX Application Thread] e.s.c.c.PanelEditorSQLController - No se encontró la hoja de estilos /css/chuspadb.css en PanelEditorSQLController.
+salida=0
+--- inicio J desde /home/jhasct/Proyectos/ChuspaDB (cierra la ventana)
+Dec 26, 2026 9:00:34 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @5f341870'
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.glass.utils.NativeLibLoader in an unnamed module (file:/tmp/chuspadb-cfg-30pMJK/portable/ChuspaDB.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+2026-12-26T21:00:41.830-04:00 WARN  [JavaFX Application Thread] e.s.c.c.PanelEditorSQLController - No se encontró la hoja de estilos /css/chuspadb.css en PanelEditorSQLController.
+salida=0
+/tmp/chuspadb-cfg-30pMJK/home/.chuspadb/conexiones.json (2 bytes)
+4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945  /tmp/chuspadb-cfg-30pMJK/home/.chuspadb/conexiones.json
+[]
+/tmp/chuspadb-cfg-30pMJK/portable/.chuspadb/conexiones.json (320 bytes)
+7d212d9ae1491f0adaa7ba38654ee0d1160e05b44a5211d10a0f35711dc269e2  /tmp/chuspadb-cfg-30pMJK/portable/.chuspadb/conexiones.json
+[
+  {
+    "id": "cfg-1563-01",
+    "nombre": "CFG_REINICIO_SQLITE",
+    "host": "",
+    "puerto": null,
+    "basedatos": "/tmp/chuspadb-cfg-30pMJK/datos/cfg-prueba.db",
+    "usuario": "",
+    "password": "",
+    "tipoMotor": "SQLITE",
+    "usarSSL": false,
+    "etiquetas": [
+      "cfg-1563",
+      "manual"
+    ]
+  }
+]
+--- sin flag
+--- inicio J desde /home/jhasct/Proyectos/ChuspaDB (cierra la ventana)
+Dec 26, 2026 9:01:04 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @5f341870'
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.glass.utils.NativeLibLoader in an unnamed module (file:/tmp/chuspadb-cfg-30pMJK/portable/ChuspaDB.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+2026-12-26T21:01:10.625-04:00 WARN  [JavaFX Application Thread] e.s.c.c.PanelEditorSQLController - No se encontró la hoja de estilos /css/chuspadb.css en PanelEditorSQLController.
+salida=0
+/tmp/chuspadb-cfg-30pMJK/home/.chuspadb/conexiones.json (2 bytes)
+4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945  /tmp/chuspadb-cfg-30pMJK/home/.chuspadb/conexiones.json
+[]
+/tmp/chuspadb-cfg-30pMJK/portable/.chuspadb/conexiones.json (320 bytes)
+7d212d9ae1491f0adaa7ba38654ee0d1160e05b44a5211d10a0f35711dc269e2  /tmp/chuspadb-cfg-30pMJK/portable/.chuspadb/conexiones.json
+[
+  {
+    "id": "cfg-1563-01",
+    "nombre": "CFG_REINICIO_SQLITE",
+    "host": "",
+    "puerto": null,
+    "basedatos": "/tmp/chuspadb-cfg-30pMJK/datos/cfg-prueba.db",
+    "usuario": "",
+    "password": "",
+    "tipoMotor": "SQLITE",
+    "usarSSL": false,
+    "etiquetas": [
+      "cfg-1563",
+      "manual"
+    ]
+  }
+]

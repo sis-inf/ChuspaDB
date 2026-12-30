@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
@@ -43,6 +44,11 @@
  
         <Label text="Password:" GridPane.rowIndex="6" GridPane.columnIndex="0" />
         <PasswordField fx:id="campoPassword" GridPane.rowIndex="6" GridPane.columnIndex="1" />
+
+        <CheckBox fx:id="checkBoxSSL"
+                  text="Usar SSL"
+                  GridPane.rowIndex="7"
+                  GridPane.columnIndex="1" />
     </GridPane>
  
     <Label fx:id="etiquetaEstado" text="" wrapText="true" style="-fx-font-weight: bold;" />

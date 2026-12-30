@@ -1,0 +1,24 @@
+{
+    "name": "ChuspaDB (Java 17 + Maven + SQLite)",
+    "image": "mcr.microsoft.com/devcontainers/java:1-17-bullseye",
+    "features": {
+        "ghcr.io/devcontainers/features/java:1": {
+            "version": "none",
+            "installMaven": "true",
+            "mavenVersion": "latest"
+        }
+    },
+    "postCreateCommand": "sudo apt-get update && sudo apt-get install -y sqlite3 libsqlite3-dev && mvn -B test-compile",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "vscjava.vscode-java-pack"
+            ],
+            "settings": {
+                "java.configuration.updateBuildConfiguration": "automatic",
+                "files.eol": "\n"
+            }
+        }
+    },
+    "remoteUser": "vscode"
+}

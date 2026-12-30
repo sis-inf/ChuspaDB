@@ -1,6 +1,9 @@
 package edu.sisinf.chuspadb.controller;
 
+import edu.sisinf.chuspadb.core.ErrorConexion;
+import edu.sisinf.chuspadb.core.ErrorQuery;
 import edu.sisinf.chuspadb.util.SqlValidator;
+import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -8,6 +11,15 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.VBox;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import java.sql.SQLException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 /**
  * Diálogo de confirmación para queries DML y DDL.
@@ -15,27 +27,113 @@ import javafx.scene.layout.VBox;
  * explícita al usuario antes de proceder.
  */
 public class DialogoConfirmacionDML {
+    private static final Logger logger = LoggerFactory.getLogger(DialogoConfirmacionDML.class);
+    private record DialogoConfigurado(Alert alert, ButtonType botonConfirmarSinWhere) {}
 
-    /**
-     * Muestra un diálogo de confirmación antes de ejecutar una query.
-     * Si la sentencia es {@code UPDATE} o {@code DELETE} sin clausula
-     * {@code WHERE}, muestra una advertencia en rojo y exige que el usuario
-     * presione el botón de confirmación explícita (Cancelar queda por defecto).
-     *
-     * @param sql La consulta SQL que se desea ejecutar.
-     * @return {@code true} si el usuario presiona OK (o la confirmación
-     *         explícita en el caso sin {@code WHERE}),
-     *         {@code false} si cancela o cierra el diálogo.
-     */
     public static boolean confirmar(String sql) {
+        if (sql == null || sql.isBlank()) {
+            logger.warn("Se omitió DialogoConfirmacionDML.confirmar porque la sentencia SQL es nula o vacía.");
+            return false;
+        }
 
-        // 1. Clasificar la query
+        try {
+            if (Platform.isFxApplicationThread()) {
+                return mostrarDialogoModalEnHiloUI(sql);
+            }
+
+            CompletableFuture<Boolean> futuro = new CompletableFuture<>();
+            Platform.runLater(() -> {
+                try {
+                    futuro.complete(mostrarDialogoModalEnHiloUI(sql));
+                } catch (Throwable t) {
+                    futuro.completeExceptionally(t);
+                }
+            });
+            return futuro.get(5, TimeUnit.MINUTES);
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            logger.warn("Espera de confirmación DML interrumpida en DialogoConfirmacionDML.", ie);
+            return false;
+        } catch (TimeoutException te) {
+            logger.warn("Tiempo de espera agotado para confirmación DML en DialogoConfirmacionDML.", te);
+            return false;
+        } catch (ExecutionException ee) {
+            Throwable causa = (ee.getCause() != null) ? ee.getCause() : ee;
+            manejarExcepcionSql(causa);
+            return false;
+        } catch (IllegalStateException ise) {
+            logger.debug("Toolkit JavaFX no inicializado al invocar DialogoConfirmacionDML.confirmar: {}", ise.getMessage());
+            return false;
+        } catch (Exception ex) {
+            manejarExcepcionSql(ex);
+            return false;
+        }
+    }
+
+    public static void confirmarAsincrono(String sql, Consumer<Boolean> alConfirmar) {
+        if (alConfirmar == null) {
+            logger.warn("confirmarAsincrono invocada con callback nulo.");
+            return;
+        }
+        if (sql == null || sql.isBlank()) {
+            logger.warn("confirmarAsincrono invocada con SQL nulo o vacío.");
+            alConfirmar.accept(false);
+            return;
+        }
+
+        Runnable mostrarNoBloqueante = () -> {
+            try {
+                DialogoConfigurado config = construirDialogo(sql);
+                Alert alert = config.alert();
+                ButtonType confirmarSinWhere = config.botonConfirmarSinWhere();
+                AtomicBoolean notificado = new AtomicBoolean(false);
+
+                alert.setOnHidden(event -> {
+                    if (notificado.compareAndSet(false, true)) {
+                        ButtonType resultado = alert.getResult();
+                        boolean confirmado = (resultado == ButtonType.OK || resultado == confirmarSinWhere);
+                        alConfirmar.accept(confirmado);
+                    }
+                });
+
+                alert.show();
+            } catch (Exception ex) {
+                manejarExcepcionSql(ex);
+                alConfirmar.accept(false);
+            }
+        };
+
+        try {
+            if (Platform.isFxApplicationThread()) {
+                mostrarNoBloqueante.run();
+            } else {
+                Platform.runLater(mostrarNoBloqueante);
+            }
+        } catch (IllegalStateException ise) {
+            logger.debug("Toolkit JavaFX no inicializado en confirmarAsincrono: {}", ise.getMessage());
+            alConfirmar.accept(false);
+        }
+    }
+
+    private static boolean mostrarDialogoModalEnHiloUI(String sql) {
+        try {
+            DialogoConfigurado config = construirDialogo(sql);
+            Alert alert = config.alert();
+            ButtonType confirmarSinWhere = config.botonConfirmarSinWhere();
+
+            return alert.showAndWait()
+                    .filter(response -> response == ButtonType.OK || response == confirmarSinWhere)
+                    .isPresent();
+        } catch (Exception ex) {
+            manejarExcepcionSql(ex);
+            return false;
+        }
+    }
+
+    private static DialogoConfigurado construirDialogo(String sql) {
         SqlValidator.TipoQuery tipo = SqlValidator.tipo(sql);
-
-        // 2. Determinar si es destructiva
         boolean esDestructiva = SqlValidator.esDestructiva(sql);
 
-        // 3. Construir el Alert
         Alert.AlertType alertType = esDestructiva
                 ? Alert.AlertType.WARNING
                 : Alert.AlertType.CONFIRMATION;
@@ -43,7 +141,6 @@ public class DialogoConfirmacionDML {
         Alert alert = new Alert(alertType);
         alert.setTitle("Confirmar ejecución");
 
-        // Header distinto según si es destructiva o no
         if (esDestructiva) {
             alert.setHeaderText(
                 "Esta consulta (" + tipo.name() + ") puede ser destructiva. ¿Continuar?"
@@ -54,18 +151,16 @@ public class DialogoConfirmacionDML {
             );
         }
 
-        // 4. Construir el contenido con VBox
         Label label = new Label("Vas a ejecutar la siguiente consulta:");
 
         TextArea textArea = new TextArea(sql);
-        textArea.setEditable(false);    // Impide que el usuario modifique la consulta SQL en el cuadro de dialogo
-        textArea.setWrapText(true);    // Garantiza que las sentencias largas sean completamente visibles
+        textArea.setEditable(false);
+        textArea.setWrapText(true);
         textArea.setPrefRowCount(6);
 
         VBox vbox = new VBox(8, label, textArea);
         alert.getDialogPane().setContent(vbox);
 
-        // UPDATE o DELETE sin WHERE: advertencia en rojo y confirmación explícita
         ButtonType confirmarSinWhere = new ButtonType(
                 "Ejecutar sin WHERE", ButtonBar.ButtonData.OK_DONE);
         if (esDmlSinWhere(sql, tipo)) {
@@ -84,16 +179,98 @@ public class DialogoConfirmacionDML {
 
             alert.getButtonTypes().setAll(confirmarSinWhere, ButtonType.CANCEL);
             Button botonConfirmar = (Button) alert.getDialogPane().lookupButton(confirmarSinWhere);
-            botonConfirmar.setDefaultButton(false);
-            botonConfirmar.setStyle("-fx-base: #c62828; -fx-text-fill: white;");
+            if (botonConfirmar != null) {
+                botonConfirmar.setDefaultButton(false);
+                botonConfirmar.setStyle("-fx-base: #c62828; -fx-text-fill: white;");
+            }
             Button botonCancelar = (Button) alert.getDialogPane().lookupButton(ButtonType.CANCEL);
-            botonCancelar.setDefaultButton(true);
+            if (botonCancelar != null) {
+                botonCancelar.setDefaultButton(true);
+            }
         }
 
-        // 5. Mostrar modalmente y retornar resultado
-        return alert.showAndWait()
-                .filter(response -> response == ButtonType.OK || response == confirmarSinWhere)
-                .isPresent();
+        return new DialogoConfigurado(alert, confirmarSinWhere);
+    }
+
+        private static void manejarExcepcionSql(Throwable error) {
+        Throwable raiz = extraerCausaRaiz(error);
+        SQLException sqlAnidada = buscarSqlException(error);
+        String infoSql = formatearDetallesSql(sqlAnidada);
+        String encabezado;
+        String detalle;
+
+        if (error instanceof ErrorQuery || raiz instanceof ErrorQuery) {
+            logger.error("ErrorQuery capturado en DialogoConfirmacionDML{}: {}", infoSql, error.getMessage(), error);
+            encabezado = "Error de validación en consulta SQL" + infoSql;
+            detalle = obtenerMensaje(raiz);
+        } else if (error instanceof ErrorConexion || raiz instanceof ErrorConexion) {
+            logger.error("ErrorConexion capturado en DialogoConfirmacionDML{}: {}", infoSql, error.getMessage(), error);
+            encabezado = "Error de conexión a base de datos" + infoSql;
+            detalle = obtenerMensaje(raiz);
+        } else if (sqlAnidada != null) {
+            logger.error("SQLException capturada en DialogoConfirmacionDML{}: {}",
+                    infoSql, sqlAnidada.getMessage(), sqlAnidada);
+            encabezado = "Error SQL" + infoSql;
+            detalle = obtenerMensaje(sqlAnidada);
+        } else {
+            logger.error("Error inesperado al procesar confirmación DML en DialogoConfirmacionDML.", error);
+            encabezado = "Error al validar consulta DML";
+            detalle = obtenerMensaje(raiz);
+        }
+
+        mostrarAlertaErrorControlada(encabezado, detalle);
+    }
+
+    private static SQLException buscarSqlException(Throwable error) {
+        Throwable actual = error;
+        while (actual != null) {
+            if (actual instanceof SQLException sqlEx) {
+                return sqlEx;
+            }
+            if (actual.getCause() == actual) {
+                break;
+            }
+            actual = actual.getCause();
+        }
+        return null;
+    }
+
+    private static String formatearDetallesSql(SQLException sqlEx) {
+        if (sqlEx == null) {
+            return "";
+        }
+        String state = (sqlEx.getSQLState() != null && !sqlEx.getSQLState().isBlank())
+                ? sqlEx.getSQLState()
+                : "N/A";
+        return " [SQLState=" + state + ", ErrorCode=" + sqlEx.getErrorCode() + "]";
+    }
+
+    private static void mostrarAlertaErrorControlada(String encabezado, String detalle) {
+        try {
+            if (Platform.isFxApplicationThread()) {
+                Alert errorAlert = new Alert(Alert.AlertType.ERROR);
+                errorAlert.setTitle("Error - ChuspaDB");
+                errorAlert.setHeaderText(encabezado);
+                errorAlert.setContentText(detalle);
+                errorAlert.show();
+            }
+        } catch (IllegalStateException ise) {
+            logger.debug("Toolkit JavaFX no disponible para mostrar alerta de error: {} - {}", encabezado, detalle);
+        }
+    }
+
+    private static Throwable extraerCausaRaiz(Throwable error) {
+        Throwable actual = error;
+        while (actual != null && actual.getCause() != null && actual.getCause() != actual) {
+            actual = actual.getCause();
+        }
+        return actual != null ? actual : error;
+    }
+
+    private static String obtenerMensaje(Throwable e) {
+        if (e == null) return "Error inesperado.";
+        if (e.getMessage() != null && !e.getMessage().isBlank()) return e.getMessage();
+        return e.getClass().getSimpleName();
     }
 
     /**
@@ -105,9 +282,8 @@ public class DialogoConfirmacionDML {
      * @return {@code true} si es un UPDATE/DELETE sin WHERE.
      */
     static boolean esDmlSinWhere(String sql, SqlValidator.TipoQuery tipo) {
-        if (tipo != SqlValidator.TipoQuery.UPDATE && tipo != SqlValidator.TipoQuery.DELETE) {
+        if (tipo != SqlValidator.TipoQuery.UPDATE && tipo != SqlValidator.TipoQuery.DELETE)
             return false;
-        }
         return sql == null || !sql.matches("(?is).*\\bWHERE\\b.*");
     }
 }
