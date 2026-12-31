@@ -1,0 +1,11 @@
+Wed, Dec 30, 2026  1:45:10 PM
+MINGW64_NT-10.0-26300 DESKTOP-2J5MVLH 3.6.10-5a1665c8.x86_64 2026-09-28 10:40 UTC x86_64 Msys
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+Apache Maven 3.10.2 (61b8bc355f4c4325463c22aa9afe4e7811a290f8)
+Maven home: C:\tools\apache-maven-3.10.2
+Java version: 25.0.5.1, vendor: Eclipse Adoptium, runtime: C:\Users\DELL\AppData\Local\Programs\Eclipse Adoptium\jdk-25.0.5.10002-hotspot
+Default locale: es_MX, platform encoding: UTF-8, time zone: America/La_Paz
+OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
+7f0fd5c1d20f636817f3de7e8e085135b8668a24
