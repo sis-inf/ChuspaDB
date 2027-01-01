@@ -572,10 +572,10 @@ public class App extends Application {
                             resultado.getFilasAfectadas()
                     );
 
-            case ERROR ->
-                    barraEstadoController.setMensaje(
-                            resultado.getMensaje()
-                    );
+            case ERROR -> {
+                barraEstadoController.setFilas(0);
+                barraEstadoController.setMensaje(resultado.getMensaje());
+            }
         }
 
         editorController.ocultarSpinner();
