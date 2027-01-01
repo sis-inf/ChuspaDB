@@ -22,6 +22,21 @@ class SqlValidatorTest {
         assertEquals(SqlValidator.TipoQuery.SELECT, SqlValidator.tipo("   SELECT * FROM t"));
     }
 
+    @Test
+    void withSelect_esLectura() {
+        assertTrue(SqlValidator.esLectura("WITH RECURSIVE cnt(x) AS (SELECT 1 UNION ALL "
+                + "SELECT x + 1 FROM cnt WHERE x < 100) SELECT COUNT(*) AS total FROM cnt;"));
+        assertTrue(SqlValidator.esLectura("with a as (select 1), b as (select * from a) select * from b"));
+    }
+
+    @Test
+    void withDml_conservaTipoDeEscritura() {
+        String cte = "WITH c AS (SELECT ') SELECT' AS texto, (SELECT 1) AS id) /* SELECT */ ";
+        assertTrue(SqlValidator.isInsert(cte + "INSERT INTO t SELECT id FROM c"));
+        assertTrue(SqlValidator.isUpdate(cte + "UPDATE t SET id = (SELECT id FROM c)"));
+        assertTrue(SqlValidator.isDelete(cte + "DELETE FROM t WHERE id IN (SELECT id FROM c)"));
+    }
+
     // -------------------------------------------------------------------------
     // tipo() — reconocimiento de cada tipo DML/DDL
     // -------------------------------------------------------------------------
