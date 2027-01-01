@@ -180,7 +180,6 @@ public class PanelEditorSQLController {
      */
     private void disparar() {
         String texto = getTextoSQL();
-        if (texto == null || texto.isBlank()) return;
 
         if (SqlValidator.esDestructiva(texto)) {
             boolean confirmar = DialogoConfirmacionDML.confirmar(texto);
