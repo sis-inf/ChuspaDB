@@ -37,6 +37,25 @@ public class SqlValidator {
 
         String primeraPalabra = normalizada.split("\\s+", 2)[0];
 
+        if (primeraPalabra.equals("WITH")) {
+            var tokens = java.util.regex.Pattern.compile(
+                    "--[^\r\n]*|/\\*[\\s\\S]*?\\*/|'[^']*'|\"[^\"]*\"|`[^`]*`|\\[[^\\]]*\\]|[()]|\\w+")
+                    .matcher(normalizada);
+            int nivel = 0;
+            while (tokens.find()) {
+                String token = tokens.group();
+                if (token.equals("(")) {
+                    nivel++;
+                } else if (token.equals(")")) {
+                    nivel--;
+                } else if (nivel == 0 && (token.equals("SELECT") || token.equals("INSERT")
+                        || token.equals("UPDATE") || token.equals("DELETE"))) {
+                    primeraPalabra = token;
+                    break;
+                }
+            }
+        }
+
         return switch (primeraPalabra) {
             case "SELECT" -> TipoQuery.SELECT;
             case "INSERT" -> TipoQuery.INSERT;
