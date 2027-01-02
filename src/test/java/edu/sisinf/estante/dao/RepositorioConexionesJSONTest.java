@@ -426,6 +426,75 @@ class RepositorioConexionesJSONTest {
 
     assertTrue(resultado.isEmpty());
   }
+  @Test
+  void conservaPuertoPersonalizadoPostgreSQL() {
+    Conexion conexion = crearConexion("postgres", "PostgreSQL");
+    conexion.setTipoMotor(TipoMotor.POSTGRESQL);
+    conexion.setPuerto(5999);
+
+    repositorio.guardar(conexion);
+
+    RepositorioConexionesJSON otro =
+        new RepositorioConexionesJSON(archivo.toFile());
+
+    assertEquals(5999, otro.listar().get(0).getPuerto());
+  }
+
+  @Test
+  void conservaPuertoPersonalizadoMySQL() {
+    Conexion conexion = crearConexion("mysql", "MySQL");
+    conexion.setPuerto(3307);
+
+    repositorio.guardar(conexion);
+
+    assertEquals(3307, repositorio.listar().get(0).getPuerto());
+  }
+
+  @Test
+  void conservaPuertoIndependientementeDelOrdenJson() throws IOException {
+    Files.writeString(
+        archivo,
+        "[{\"puerto\":5999,\"tipoMotor\":\"POSTGRESQL\"},"
+            + "{\"tipoMotor\":\"POSTGRESQL\",\"puerto\":5999}]",
+        StandardCharsets.UTF_8);
+
+    List<Conexion> conexiones = repositorio.listar();
+
+    assertEquals(5999, conexiones.get(0).getPuerto());
+    assertEquals(5999, conexiones.get(1).getPuerto());
+  }
+
+  @Test
+  void conservaPuertoNuloSQLite() {
+    Conexion conexion = crearConexion("sqlite", "SQLite");
+    conexion.setTipoMotor(TipoMotor.SQLITE);
+
+    repositorio.guardar(conexion);
+
+    assertEquals(null, repositorio.listar().get(0).getPuerto());
+  }
+
+  @Test
+  void conservaPuertoEstandarPostgreSQL() {
+    Conexion conexion = crearConexion("postgres", "PostgreSQL");
+    conexion.setTipoMotor(TipoMotor.POSTGRESQL);
+    conexion.setPuerto(5432);
+
+    repositorio.guardar(conexion);
+
+    assertEquals(5432, repositorio.listar().get(0).getPuerto());
+  }
+
+  @Test
+  void conservaPuertoPredeterminadoMysqlSinPuerto() throws IOException {
+    Files.writeString(
+        archivo,
+        "[{\"tipoMotor\":\"MYSQL\"}]",
+        StandardCharsets.UTF_8);
+
+    assertEquals(3306, repositorio.listar().get(0).getPuerto());
+  }
+
   private Conexion crearConexion(String id, String nombre) {
     Conexion conexion =
         new Conexion("", "localhost", 3306, "pruebas", "usuario_prueba", "clave_prueba");

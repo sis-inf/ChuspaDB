@@ -1,5 +1,7 @@
 package edu.sisinf.chuspadb.modelo;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -26,7 +28,19 @@ public class Conexion {
      */
     private List<String> etiquetas = new ArrayList<>();
 
-    public Conexion() {  
+    public Conexion() {
+    }
+
+    @JsonCreator
+    public static Conexion desdeJson(
+            @JsonProperty("tipoMotor") TipoMotor motor,
+            @JsonProperty("puerto") Integer puerto) {
+        Conexion conexion = new Conexion();
+        conexion.setTipoMotor(motor);
+        if (puerto != null) {
+            conexion.setPuerto(puerto);
+        }
+        return conexion;
     }
 
     public Conexion(String nombre, String host, Integer puerto,
@@ -61,7 +75,7 @@ public class Conexion {
     public void setPassword(String password)   { this.password = password; }
 
     public TipoMotor getTipoMotor()             { return tipoMotor; }
-    public void setTipoMotor(TipoMotor motor)   
+    public void setTipoMotor(TipoMotor motor)
     { this.tipoMotor = motor;
       if(motor == TipoMotor.MYSQL)
       {
@@ -99,16 +113,16 @@ public class Conexion {
         if (this == obj) {
             return true;
         }
-    
+
         if (!(obj instanceof Conexion)) {
             return false;
         }
-    
+
         Conexion otra = (Conexion) obj;
-    
+
         return id != null && id.equals(otra.id);
     }
-    
+
     @Override
     public int hashCode() {
         return Objects.hashCode(id);
@@ -140,7 +154,7 @@ public class Conexion {
 
         // Creamos la nueva instancia
         Conexion copia = new Conexion();
-        
+
         // Mapeamos los campos usando los nombres exactos de tu clase
         copia.setNombre(nuevoNombre);
         copia.setHost(this.host);
@@ -150,11 +164,11 @@ public class Conexion {
         copia.setUsuario(this.usuario);
         copia.setPassword(this.password);
         copia.setUsarSSL(this.usarSSL);
-        
+
         // Criterio de aceptación: No debe compartir estado mutable.
         // Creamos una nueva lista conteniendo los elementos de la lista original
         copia.setEtiquetas(new ArrayList<>(this.etiquetas));
-        
+
         return copia;
     }
 }
