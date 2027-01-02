@@ -21,6 +21,7 @@ y este proyecto adhiere a [SemVer](https://semver.org/spec/v2.0.0.html).
 - Herramienta de generación dinámica de sentencias mediante `GeneradorSQL`.
 
 ### Corregido
+- Se conserva el puerto de las conexiones al cargarlas desde JSON, independientemente del orden de sus propiedades (#1787).
 - Placeholder del editor SQL compatible con `CodeArea` y control SSL presente en el diálogo de conexiones.
 - CI usa JDK 25, requerido por JavaFX 27, en su compilación y pruebas.
 - Pruebas alineadas con la identidad documentada de favoritos, las etiquetas visibles de motores y la precisión decimal del JSON.
