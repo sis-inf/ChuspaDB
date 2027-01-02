@@ -21,6 +21,7 @@ public class ExploradorEsquemas {
 
     // Prefijo utilizado por el driver JDBC de SQLite para la deteccion de la URL de conexion.
     private static final String SQLITE_URL_PREFIX = "jdbc:sqlite:";
+    private static final String POSTGRESQL_URL_PREFIX = "jdbc:postgresql:";
 
     /**
      * Lista los esquemas (catálogos) visibles en la conexión.
@@ -48,6 +49,15 @@ public class ExploradorEsquemas {
             // Criterio: Detección de SQLite
             if (url != null && url.startsWith(SQLITE_URL_PREFIX)) {
                 esquemas.add(new Esquema("main", new ArrayList<>()));
+            } else if (url != null && url.startsWith(POSTGRESQL_URL_PREFIX)) {
+                try (ResultSet rs = metaData.getSchemas()) {
+                    while (rs.next()) {
+                        String nombreEsquema = rs.getString("TABLE_SCHEM");
+                        if (nombreEsquema != null) {
+                            esquemas.add(new Esquema(nombreEsquema, new ArrayList<>()));
+                        }
+                    }
+                }
             } else {
                 // Criterio: Otros motores (MySQL) usando TABLE_CAT
                 try (ResultSet rs = metaData.getCatalogs()) {
@@ -93,7 +103,19 @@ public class ExploradorEsquemas {
             }
 
             // Criterio: Usar getTables con tipo "TABLE"
-            try (ResultSet rs = metaData.getTables(esquema, null, "%", new String[]{"TABLE"})) {
+            String url = metaData.getURL();
+            String catalogo = esquema;
+            String patronEsquema = null;
+
+            if (url != null && url.startsWith(SQLITE_URL_PREFIX)) {
+                catalogo = null;
+            } else if (url != null && url.startsWith(POSTGRESQL_URL_PREFIX)) {
+                catalogo = null;
+                patronEsquema = esquema;
+            }
+
+            try (ResultSet rs = metaData.getTables(
+                    catalogo, patronEsquema, "%", new String[]{"TABLE"})) {
                 while (rs.next()) {
                     String nombreTabla = rs.getString("TABLE_NAME");
                     if (nombreTabla != null) {
