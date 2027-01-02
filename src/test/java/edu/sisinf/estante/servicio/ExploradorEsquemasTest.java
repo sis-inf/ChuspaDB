@@ -772,4 +772,57 @@ class ExploradorEsquemasTest {
             verify(conexion, times(1)).getMetaData();
         }
     }
+
+    @Test
+    void postgresqlListaEsquemasReales() throws SQLException {
+        when(metaData.getURL()).thenReturn(
+                "jdbc:postgresql://localhost:5432/prueba");
+        ResultSet rs = resultSetConFilas(1);
+        columna(rs, "TABLE_SCHEM", "public");
+        when(metaData.getSchemas()).thenReturn(rs);
+
+        assertEquals(List.of("public"),
+                nombresEsquemas(explorador.listarEsquemas(conexion)));
+    }
+
+    @Test
+    void postgresqlListaTablasPorEsquema() throws SQLException {
+        when(metaData.getURL()).thenReturn(
+                "jdbc:postgresql://localhost:5432/prueba");
+        ResultSet rs = resultSetConFilas(2);
+        columna(rs, "TABLE_NAME", "chk_clientes", "chk_sin_pk");
+        when(metaData.getTables(any(), any(), any(), any())).thenReturn(rs);
+
+        assertEquals(List.of("chk_clientes", "chk_sin_pk"),
+                nombresTablas(explorador.listarTablas(conexion, "public")));
+
+        verify(metaData).getTables(isNull(), eq("public"), eq("%"), any());
+    }
+
+    @Test
+    void sqliteListaTablasSinCatalogo() throws SQLException {
+        when(metaData.getURL()).thenReturn(URL_SQLITE);
+        ResultSet rs = resultSetConFilas(2);
+        columna(rs, "TABLE_NAME", "chk_clientes", "chk_sin_pk");
+        when(metaData.getTables(any(), any(), any(), any())).thenReturn(rs);
+
+        assertEquals(List.of("chk_clientes", "chk_sin_pk"),
+                nombresTablas(explorador.listarTablas(conexion, "main")));
+
+        verify(metaData).getTables(isNull(), isNull(), eq("%"), any());
+    }
+
+    @Test
+    void mysqlListaTablasPorCatalogo() throws SQLException {
+        when(metaData.getURL()).thenReturn(URL_MYSQL);
+        ResultSet rs = resultSetConFilas(2);
+        columna(rs, "TABLE_NAME", "chk_clientes", "chk_sin_pk");
+        when(metaData.getTables(any(), any(), any(), any())).thenReturn(rs);
+
+        assertEquals(List.of("chk_clientes", "chk_sin_pk"),
+                nombresTablas(explorador.listarTablas(conexion, "prueba")));
+
+        verify(metaData).getTables(eq("prueba"), isNull(), eq("%"), any());
+    }
+
 }

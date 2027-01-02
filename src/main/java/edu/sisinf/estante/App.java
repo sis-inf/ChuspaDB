@@ -137,7 +137,7 @@ public class App extends Application {
                 "No se encontró la hoja de estilos /css/estante.css"
         );
         scene.getStylesheets().add(cssUrl.toExternalForm());
-        
+
         stage.setTitle("ChuspaDB");
 
         stage.setScene(scene);
@@ -154,7 +154,7 @@ public class App extends Application {
                 getClass().getResource("/fxml/PanelArbolConexiones.fxml"),
                 "No se encontró /fxml/PanelArbolConexiones.fxml"
         );
-        
+
         FXMLLoader loader = new FXMLLoader(recurso);
 
         Parent root = loader.load();
@@ -176,7 +176,7 @@ public class App extends Application {
                 getClass().getResource("/fxml/PanelEditorSQL.fxml"),
                 "No se encontró /fxml/PanelEditorSQL.fxml"
         );
-        
+
         FXMLLoader loader = new FXMLLoader(recurso);
 
         Parent root = loader.load();
@@ -198,7 +198,7 @@ public class App extends Application {
                 getClass().getResource("/fxml/PanelResultadoQuery.fxml"),
                 "No se encontró /fxml/PanelResultadoQuery.fxml"
         );
-        
+
         FXMLLoader loader = new FXMLLoader(recurso);
 
         Parent root = loader.load();
@@ -338,7 +338,7 @@ public class App extends Application {
                 getClass().getResource("/fxml/DialogoNuevaConexion.fxml"),
                 "No se encontró /fxml/DialogoNuevaConexion.fxml"
         );
-        
+
         try {
             FXMLLoader loader = new FXMLLoader(recurso);
 
@@ -382,7 +382,7 @@ public class App extends Application {
                     controller.mostrarEstado(obtenerMensajeError(e));
                 }
             });
-            
+
             dialog.showAndWait();
 
         } catch (Exception e) {
@@ -395,7 +395,7 @@ public class App extends Application {
         }
     }
 
-    private void abrirConexion(Conexion conexion) {
+    private void abrirConexion(Conexion conexion, TreeItem<Object> nodo) {
         if (conexion == null) {
             logger.warn("Se intentó abrir una conexión nula.");
             throw new IllegalArgumentException("La conexión seleccionada no puede ser nula.");
@@ -424,21 +424,13 @@ public class App extends Application {
                     exploradorEsquemas
                             .listarEsquemas(conexionActiva);
 
-            TreeItem<Object> nodo =
-                    arbolController.getNodoSeleccionado();
-            if (nodo == null) {
-                throw new IllegalStateException("No hay un nodo seleccionado en el árbol de conexiones.");
-            }
-
-            nodo.getChildren().clear();
-
             for (Esquema esquema : esquemas) {
-                nodo.getChildren().add(
-                        new TreeItem<>(esquema.getNombre())
-                );
+                esquema.setTablas(
+                        exploradorEsquemas.listarTablas(
+                                conexionActiva, esquema.getNombre()));
             }
 
-            nodo.setExpanded(true);
+            arbolController.mostrarEsquemas(nodo, esquemas);
 
             editorController.setConexionActiva(
                     conexion.getNombre()
@@ -464,6 +456,7 @@ public class App extends Application {
                     "No se pudo abrir la conexión",
                     obtenerMensajeError(e)
             );
+            throw new java.util.concurrent.CompletionException(e);
 
         } catch (Exception e) {
 
@@ -474,6 +467,7 @@ public class App extends Application {
                     "Error inesperado",
                     obtenerMensajeError(e)
             );
+            throw new java.util.concurrent.CompletionException(e);
         }
     }
 
@@ -517,7 +511,7 @@ public class App extends Application {
                 return;
             }
         }
-        
+
         logger.debug("Enviando consulta SQL a ejecución asíncrona.");
         String baseDatos = conexionInfoActiva.getBasedatos();
         long inicio = System.nanoTime();
@@ -666,17 +660,19 @@ public class App extends Application {
             String header,
             String mensaje
     ) {
+        Runnable accion = () -> {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle(titulo);
+            alert.setHeaderText(header);
+            alert.setContentText(mensaje);
+            alert.showAndWait();
+        };
 
-        Alert alert =
-                new Alert(Alert.AlertType.ERROR);
-
-        alert.setTitle(titulo);
-
-        alert.setHeaderText(header);
-
-        alert.setContentText(mensaje);
-
-        alert.showAndWait();
+        if (javafx.application.Platform.isFxApplicationThread()) {
+            accion.run();
+        } else {
+            javafx.application.Platform.runLater(accion);
+        }
     }
 
     public static void main(String[] args) {

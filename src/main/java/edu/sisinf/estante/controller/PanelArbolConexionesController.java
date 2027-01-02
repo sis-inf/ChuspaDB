@@ -23,6 +23,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import java.util.function.BiConsumer;
+import edu.sisinf.chuspadb.modelo.Esquema;
 /**
  * Controller del panel izquierdo de ChuspaDB.
  */
@@ -40,7 +42,7 @@ public class PanelArbolConexionesController {
     @FXML private TextField txtBusqueda;
     @FXML private TreeView<Object> arbol;
 
-    private Consumer<Conexion> onConexionDoubleClick = null;
+    private BiConsumer<Conexion, TreeItem<Object>> onConexionDoubleClick = null;
     private Consumer<String> onTablaClick = null;
 
     private final Map<TreeItem<Object>, List<TreeItem<Object>>> hijosOriginales =
@@ -74,13 +76,13 @@ public class PanelArbolConexionesController {
                     if (seleccionado != null
                             && seleccionado.getValue() instanceof Conexion conexion) {
                         if (onConexionDoubleClick != null) {
-                            final Consumer<Conexion> accionConexion = onConexionDoubleClick;
+                            final BiConsumer<Conexion, TreeItem<Object>> accionConexion = onConexionDoubleClick;
                             ejecutarEnHiloUI(() -> {
                                 hijosOriginales.remove(seleccionado);
                                 seleccionado.getChildren().setAll(new TreeItem<>("(conectando...)"));
                                 seleccionado.setExpanded(true);
                             });
-                            CompletableFuture.runAsync(() -> accionConexion.accept(conexion), ARBOL_CONEXIONES_EXECUTOR)
+                            CompletableFuture.runAsync(() -> accionConexion.accept(conexion, seleccionado), ARBOL_CONEXIONES_EXECUTOR)
                                     .exceptionally(ex -> {
                                         manejarErrorBaseDatos("al abrir conexión '" + conexion + "'", ex, seleccionado);
                                         return null;
@@ -296,14 +298,41 @@ public class PanelArbolConexionesController {
         }
     }
 
-    public void setOnConexionDoubleClick(Consumer<Conexion> callback) {
+    public void setOnConexionDoubleClick(BiConsumer<Conexion, TreeItem<Object>> callback) {
         this.onConexionDoubleClick = callback;
     }
 
     // Nivel 3 = tabla (raiz 0 > conexion 1 > esquema 2 > tabla 3). Sin consumidor:
-    // App.java no llama a setOnTablaClick y aun no crea nodos de tabla.
+    // App.java carga los nodos de tabla al abrir la conexion.
     public void setOnTablaClick(Consumer<String> callback) {
         this.onTablaClick = callback;
+    }
+
+    public void mostrarEsquemas(
+            TreeItem<Object> nodo, List<Esquema> esquemas) {
+        ejecutarEnHiloUI(() -> {
+            hijosOriginales.remove(nodo);
+            nodo.getChildren().clear();
+
+            for (Esquema esquema : esquemas) {
+                TreeItem<Object> itemEsquema =
+                        new TreeItem<>(esquema.getNombre());
+
+                for (var tabla : esquema.getTablas()) {
+                    itemEsquema.getChildren().add(
+                            new TreeItem<>(tabla.getNombre()));
+                }
+
+                nodo.getChildren().add(itemEsquema);
+                itemEsquema.setExpanded(true);
+            }
+
+            nodo.setExpanded(true);
+
+            if (txtBusqueda != null) {
+                filtrarArbol(txtBusqueda.getText());
+            }
+        });
     }
 
     public TreeItem<Object> getNodoSeleccionado() {
