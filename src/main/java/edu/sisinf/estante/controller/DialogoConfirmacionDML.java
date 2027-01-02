@@ -139,6 +139,7 @@ public class DialogoConfirmacionDML {
                 : Alert.AlertType.CONFIRMATION;
 
         Alert alert = new Alert(alertType);
+        alert.getButtonTypes().setAll(ButtonType.OK, ButtonType.CANCEL);
         alert.setTitle("Confirmar ejecución");
 
         if (esDestructiva) {

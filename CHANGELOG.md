@@ -21,6 +21,7 @@ y este proyecto adhiere a [SemVer](https://semver.org/spec/v2.0.0.html).
 - Herramienta de generación dinámica de sentencias mediante `GeneradorSQL`.
 
 ### Corregido
+- Se agrega el boton Cancelar al dialogo de confirmacion de DELETE con WHERE, conservando la proteccion especial para operaciones sin WHERE (#1789).
 - Placeholder del editor SQL compatible con `CodeArea` y control SSL presente en el diálogo de conexiones.
 - CI usa JDK 25, requerido por JavaFX 27, en su compilación y pruebas.
 - Pruebas alineadas con la identidad documentada de favoritos, las etiquetas visibles de motores y la precisión decimal del JSON.
